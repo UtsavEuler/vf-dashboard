@@ -6,8 +6,11 @@ public-embed deployment.
 """
 
 import datetime
+import hmac
 import logging
 import os
+import re
+import secrets
 import time
 
 from flask import Flask, Response, jsonify, request
@@ -593,6 +596,206 @@ def create_app(config=None, adapter=None):
         except Exception:
             _structured_log("/api/dpirr_users_change_pin", "write",
                             "dpirr_users", "error", started)
+            raise
+
+    # ── Team view: one admin, a password, members and hierarchy ───────────
+    # The Team view has a single user, "admin". Its password is kept in the
+    # Team_Admin tab of the Google Sheet as a salted hash (never in the code,
+    # the settings or the page). There are no sessions or tokens in this app, so
+    # every Team call carries the password and is checked here; nothing about the
+    # team leaves the server without it. As with the DP/IRR users above, a
+    # refused request is HTTP 200 with {"ok": false, "error": ...}; 4xx is kept
+    # for malformed requests.
+
+    TEAM_USERNAME = "admin"
+    TEAM_ID_RE = re.compile(r"^M(\d+)$")
+    TEAM_EMAIL_RE = re.compile(r"^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$")
+
+    def _tstr(v):
+        return "" if v is None else str(v).strip()
+
+    def _tlow(v):
+        return _tstr(v).lower()
+
+    def _t_public(row):
+        return {"memberId": _tstr(row.get("memberId")), "name": _tstr(row.get("name")),
+                "role": _tstr(row.get("role")), "reportsTo": _tstr(row.get("reportsTo")),
+                "email": _tstr(row.get("email")), "mobile": _tstr(row.get("mobile")),
+                "aliases": _tstr(row.get("aliases"))}
+
+    def _t_members(rows):
+        return [_t_public(r) for r in rows if _tstr(r.get("memberId"))]
+
+    def _t_find(rows, member_id):
+        key = _tlow(member_id)
+        return next((r for r in rows if _tlow(r.get("memberId")) == key), None)
+
+    def _t_refuse(route, op, started, message):
+        _structured_log(route, op, "team_members", "rejected", started)
+        return jsonify({"ok": False, "error": message})
+
+    def _t_admin_row(ad):
+        """The admin row of Team_Admin. A missing row is created (blank), so the person
+        setting the password just finds the row waiting for them in the sheet."""
+        rows = ad.read("team_admin")
+        row = next((r for r in rows if _tlow(r.get("username")) == TEAM_USERNAME), None)
+        if row is None:
+            row = {"username": TEAM_USERNAME, "password": "", "passwordHash": "", "salt": "", "updatedAt": ""}
+            ad.upsert("team_admin", {"username": TEAM_USERNAME}, row)
+        return row
+
+    def _t_denied(ad, body):
+        """None when the admin password in the request is right, else the reason."""
+        row = _t_admin_row(ad)
+        pending = _tstr(row.get("password"))
+        if pending:
+            # A new password was typed into the sheet: replace it by its salted hash right away,
+            # whether or not this request is the right one, so it never lingers in readable form.
+            salt = secrets.token_hex(16)
+            row = {"username": TEAM_USERNAME, "password": "", "salt": salt,
+                   "passwordHash": sheets.hash_team_admin_password(pending, salt),
+                   "updatedAt": datetime.datetime.utcnow().isoformat(timespec="seconds") + "Z"}
+            ad.upsert("team_admin", {"username": TEAM_USERNAME}, row)
+        salt, stored = _tstr(row.get("salt")), _tstr(row.get("passwordHash"))
+        if not salt or not stored:
+            return ("The admin password is not set yet. Open the Team_Admin tab of the Google Sheet and "
+                    "type it into the \"password\" cell of the admin row.")
+        given = _tstr(body.get("password")) if body.get("password") is not None else ""
+        try:
+            same = hmac.compare_digest(sheets.hash_team_admin_password(given, salt), stored)
+        except ValueError:                      # a hand-edited, malformed salt
+            same = False
+        if _tlow(body.get("username") or TEAM_USERNAME) != TEAM_USERNAME or not same:
+            time.sleep(0.4)                     # slows down password guessing
+            return "Incorrect password"
+        return None
+
+    @app.route("/api/team_names", methods=["GET"])
+    def team_names():
+        """Just the NAMES of the team members, for the VF RM / VF POC pick-lists of the Dealer
+        Master. Deliberately open (no password): it is what the Dealer Master already shows
+        on every row, and it carries no role, email, mobile or reporting line."""
+        started = time.monotonic()
+        try:
+            rows = _adapter().read("team_members")
+            seen, names = set(), []
+            for r in rows:
+                n = _tstr(r.get("name"))
+                if n and n.lower() not in seen:
+                    seen.add(n.lower())
+                    names.append(n)
+            names.sort(key=lambda n: n.lower())
+            _structured_log("/api/team_names", "read", "team_members", "ok", started)
+            return jsonify({"ok": True, "names": names})
+        except Exception:
+            _structured_log("/api/team_names", "read", "team_members", "error", started)
+            raise
+
+    @app.route("/api/team_signin", methods=["POST"])
+    def team_signin():
+        started = time.monotonic()
+        body = _json_body()
+        _require(body, "password")
+        try:
+            denied = _t_denied(_adapter(), body)
+            if denied:
+                return _t_refuse("/api/team_signin", "read", started, denied)
+            rows = _adapter().read("team_members")
+            _structured_log("/api/team_signin", "read", "team_members", "ok", started)
+            return jsonify({"ok": True, "members": _t_members(rows)})
+        except Exception:
+            _structured_log("/api/team_signin", "read", "team_members", "error", started)
+            raise
+
+    def _t_cycle(rows, member_id, new_parent_id):
+        """True when making new_parent_id the manager of member_id would loop."""
+        parent_of = {_tlow(r.get("memberId")): _tlow(r.get("reportsTo")) for r in rows}
+        seen, cur = set(), _tlow(new_parent_id)
+        while cur and cur not in seen:
+            if cur == _tlow(member_id):
+                return True
+            seen.add(cur)
+            cur = parent_of.get(cur, "")
+        return False
+
+    @app.route("/api/team_save", methods=["POST"])
+    def team_save():
+        """Add a member (no memberId) or update one (memberId given)."""
+        started = time.monotonic()
+        body = _json_body()
+        member = body.get("member")
+        if not isinstance(member, dict):
+            raise ValidationError("Missing required field(s)")
+        _require(body, "password")
+        name, role = _require(member, "name", "role")
+        try:
+            denied = _t_denied(_adapter(), body)
+            if denied:
+                return _t_refuse("/api/team_save", "write", started, denied)
+            ad = _adapter()
+            rows = ad.read("team_members")
+            member_id = _tstr(member.get("memberId"))
+            existing = _t_find(rows, member_id) if member_id else None
+            if member_id and not existing:
+                return _t_refuse("/api/team_save", "write", started, "That member no longer exists.")
+            email = _tstr(member.get("email"))
+            if email and not TEAM_EMAIL_RE.match(email):
+                return _t_refuse("/api/team_save", "write", started, "Email must be one valid address.")
+            mobile = re.sub(r"[\s\-]", "", _tstr(member.get("mobile")))
+            if mobile and not re.match(r"^[6-9]\d{9}$", mobile):
+                return _t_refuse("/api/team_save", "write", started, "Mobile must be 10 digits starting with 6 to 9.")
+            if existing:
+                canon_id = _tstr(existing.get("memberId"))
+            else:
+                top = max([int(m.group(1)) for m in
+                           (TEAM_ID_RE.match(_tstr(r.get("memberId"))) for r in rows) if m] or [0])
+                canon_id = "M%03d" % (top + 1)
+            reports_to = _tstr(member.get("reportsTo"))
+            if reports_to:
+                boss = _t_find(rows, reports_to)
+                if not boss:
+                    return _t_refuse("/api/team_save", "write", started, "The person chosen in Reports to is not on the team.")
+                reports_to = _tstr(boss.get("memberId"))
+                if _tlow(reports_to) == _tlow(canon_id) or _t_cycle(rows, canon_id, reports_to):
+                    return _t_refuse("/api/team_save", "write", started,
+                                     "That would make the reporting line loop back on itself.")
+            row = {"memberId": canon_id, "name": name[:80], "role": role[:60], "reportsTo": reports_to,
+                   "email": email[:120], "mobile": mobile, "aliases": _tstr(member.get("aliases"))[:300],
+                   "createdAt": _tstr(existing.get("createdAt")) if existing else
+                   datetime.datetime.utcnow().isoformat(timespec="seconds") + "Z"}
+            ad.upsert("team_members", {"memberId": canon_id}, row)
+            _structured_log("/api/team_save", "write", "team_members", "ok", started)
+            return jsonify({"ok": True, "memberId": canon_id, "members": _t_members(ad.read("team_members"))})
+        except Exception:
+            _structured_log("/api/team_save", "write", "team_members", "error", started)
+            raise
+
+    @app.route("/api/team_delete", methods=["POST"])
+    def team_delete():
+        """Remove one member. Refused while other members still report to them."""
+        started = time.monotonic()
+        body = _json_body()
+        _require(body, "password")
+        (target_id,) = _require(body, "memberId")
+        try:
+            denied = _t_denied(_adapter(), body)
+            if denied:
+                return _t_refuse("/api/team_delete", "delete", started, denied)
+            ad = _adapter()
+            rows = ad.read("team_members")
+            target = _t_find(rows, target_id)
+            if not target:
+                return _t_refuse("/api/team_delete", "delete", started, "That member no longer exists.")
+            n = sum(1 for r in rows if _tlow(r.get("reportsTo")) == _tlow(target.get("memberId")))
+            if n:
+                return _t_refuse("/api/team_delete", "delete", started,
+                                 "%d member%s still report%s to %s. Move them to someone else first."
+                                 % (n, "" if n == 1 else "s", "s" if n == 1 else "", _tstr(target.get("name"))))
+            ad.delete("team_members", {"memberId": _tstr(target.get("memberId"))})
+            _structured_log("/api/team_delete", "delete", "team_members", "ok", started)
+            return jsonify({"ok": True, "members": _t_members(ad.read("team_members"))})
+        except Exception:
+            _structured_log("/api/team_delete", "delete", "team_members", "error", started)
             raise
 
     return app
