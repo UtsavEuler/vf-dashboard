@@ -578,6 +578,57 @@
   .taif-icon-btn { background:none; border:1px solid var(--border); border-radius:6px; color:var(--text-muted); cursor:pointer; padding:2px 7px; font-size:11px; }
   .taif-icon-btn:hover { color:var(--text); border-color:var(--text-muted); }
 
+  /* ── Team view ── */
+  :root { --tm-line: #3b4263; }
+  .tm-gate { max-width: 440px; margin: 40px auto; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; box-shadow: var(--shadow); }
+  .tm-gate h3 { margin: 0 0 4px; font-size: 17px; }
+  .tm-gate p { margin: 0 0 16px; font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+  .tm-err { color: var(--flag); font-size: 12px; min-height: 16px; margin-top: 8px; }
+  .tm-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .tm-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tm-seg { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+  .tm-seg button { background: var(--surface); color: var(--text-muted); border: 0; padding: 7px 14px; font-size: 12.5px; cursor: pointer; }
+  .tm-seg button.on { background: var(--accent-light); color: var(--accent); font-weight: 600; }
+  /* org chart: a classic top-down tree, one box per person, joined by connector lines */
+  .tm-orgwrap { overflow-x: auto; padding: 6px 4px 28px; }
+  .tm-org, .tm-org ul { display: flex; justify-content: center; list-style: none; margin: 0; padding: 0; position: relative; }
+  .tm-org { width: max-content; min-width: 100%; }
+  .tm-org ul { padding-top: 22px; }
+  .tm-org li { display: flex; flex-direction: column; align-items: center; position: relative; padding: 22px 8px 0; }
+  .tm-org > li { padding-top: 0; }
+  .tm-org li::before, .tm-org li::after { content: ''; position: absolute; top: 0; right: 50%; width: 50%; height: 22px; border-top: 1px solid var(--tm-line); }
+  .tm-org li::after { right: auto; left: 50%; border-left: 1px solid var(--tm-line); }
+  .tm-org > li::before, .tm-org > li::after, .tm-org li:only-child::before, .tm-org li:only-child::after { display: none; }
+  .tm-org li:only-child { padding-top: 0; }
+  .tm-org li:first-child::before, .tm-org li:last-child::after { border: 0 none; }
+  .tm-org li:last-child::before { border-right: 1px solid var(--tm-line); border-radius: 0 7px 0 0; }
+  .tm-org li:first-child::after { border-radius: 7px 0 0 0; }
+  .tm-org ul::before { content: ''; position: absolute; top: 0; left: 50%; height: 22px; border-left: 1px solid var(--tm-line); }
+  .tm-card { width: 188px; box-sizing: border-box; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 10px 9px; cursor: pointer; position: relative; z-index: 1; }
+  .tm-card:hover { border-color: var(--border-light); background: var(--surface2); }
+  .tm-card.sel { border-color: var(--accent); background: var(--accent-light); }
+  .tm-card .tm-name { display: block; }
+  .tm-card .tm-role { display: inline-block; margin-top: 4px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .tm-stats { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; font-size: 11px; color: var(--text-muted); }
+  .tm-stats b { color: var(--text); font-weight: 600; }
+  .tm-exp { position: relative; z-index: 2; margin-top: -10px; min-width: 22px; height: 20px; padding: 0 6px; border-radius: 100px; border: 1px solid var(--border-light); background: var(--surface2); color: var(--text-muted); font-size: 11px; line-height: 1; cursor: pointer; }
+  .tm-exp:hover { color: var(--text); border-color: var(--accent); }
+  .tm-split { display: flex; gap: 14px; align-items: flex-start; }
+  .tm-split > .tm-orgwrap { flex: 1 1 auto; min-width: 0; }
+  .tm-drawer { flex: 0 0 340px; width: 340px; max-width: 100%; position: sticky; top: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 44px 16px 16px; box-sizing: border-box; max-height: calc(100vh - 24px); overflow-y: auto; }
+  .tm-drawer .tm-panel { border: 0; padding: 0; background: transparent; }
+  @media (max-width: 900px) { .tm-split { flex-direction: column; } .tm-drawer { flex-basis: auto; width: 100%; position: static; max-height: none; } }
+  .tm-x { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface2); color: var(--text-muted); font-size: 16px; line-height: 1; cursor: pointer; }
+  .tm-x:hover { color: var(--text); }
+  .tm-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .tm-panel h4 { margin: 0; font-size: 15px; }
+  .tm-sec { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .6px; margin: 14px 0 6px; }
+  .tm-chip { display: inline-block; margin: 0 6px 6px 0; padding: 3px 9px; border-radius: 100px; background: var(--surface2); border: 1px solid var(--border); font-size: 11.5px; color: var(--text); cursor: default; }
+  .tm-chip.link { cursor: pointer; color: var(--accent); }
+  .tm-list { max-height: 220px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+  .tm-list div { padding: 6px 10px; font-size: 12px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; gap: 8px; }
+  .tm-list div:last-child { border-bottom: 0; }
+  .tm-note { font-size: 12px; color: var(--text-muted); background: var(--surface); border: 1px dashed var(--border-light); border-radius: var(--radius-sm); padding: 8px 12px; margin-bottom: 14px; line-height: 1.5; }
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
@@ -606,6 +657,7 @@
       <button class="nav-btn" id="navTAIF" onclick="switchPage('taif')">📋 TA/IF</button>
       <button class="nav-btn" id="navDPIRR" onclick="switchPage('dpirr')">📊 DP/IRR</button>
       <button class="nav-btn" id="navSnapshots" onclick="switchPage('snapshots')">📸 Snapshots</button>
+      <button class="nav-btn" id="navTeam" onclick="switchPage('team')">👥 Team</button>
     </nav>
   </div>
   <div class="save-indicator">
@@ -668,7 +720,7 @@
     </select>
     <div class="multi-filter-wrap" id="pocFilterWrap">
       <div class="multi-filter-btn" id="pocFilterBtn" onclick="toggleMultiFilter('poc')">
-        <span id="pocFilterLabel">All VF SPOCs</span> <span style="font-size:10px;color:var(--text-muted);">▾</span>
+        <span id="pocFilterLabel">All VF RMs</span> <span style="font-size:10px;color:var(--text-muted);">▾</span>
       </div>
       <div class="multi-filter-dropdown" id="pocFilterDropdown">
         <div id="pocFilterItems"></div>
@@ -1000,7 +1052,7 @@
     <select class="filter-select" id="dmFilterType" onchange="renderDealerMaster()"><option value="">DODO / COCO</option></select>
     <div class="multi-filter-wrap" id="dmPocFilterWrap">
       <div class="multi-filter-btn" id="dmPocFilterBtn" onclick="toggleDmPocFilter()">
-        <span id="dmPocFilterLabel">All VF SPOCs</span> <span style="font-size:10px;color:var(--text-muted);">▾</span>
+        <span id="dmPocFilterLabel">All VF RMs</span> <span style="font-size:10px;color:var(--text-muted);">▾</span>
       </div>
       <div class="multi-filter-dropdown" id="dmPocFilterDropdown">
         <div id="dmPocFilterItems"></div>
@@ -1042,11 +1094,18 @@
         <div class="form-group" style="margin:0;"><label class="form-label">Dealer Status <span class="dm-new-req" style="color:var(--flag);display:none;">*</span></label><select class="form-select" id="dm_dealerStatus"><option value="">— Select —</option><option>Retailing</option><option>Onboarded</option><option>Retail Ready</option><option>Inactive</option><option>Suspended</option><option>Closed</option></select></div>
       </div>
 
-      <div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:10px;">VF POC</div>
+      <div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:10px;">VF RM</div>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px;">
-        <div class="form-group" style="margin:0;"><label class="form-label">VF POC Name <span class="dm-new-req" style="color:var(--flag);display:none;">*</span></label><input type="text" class="form-select" id="dm_vfPoc" placeholder=""></div>
-        <div class="form-group" style="margin:0;"><label class="form-label">VF POC Email <span class="dm-new-req" style="color:var(--flag);display:none;">*</span></label><input type="text" class="form-select" id="dm_vfPocEmail" placeholder=""></div>
-        <div class="form-group" style="margin:0;"><label class="form-label">VF POC Mobile <span class="dm-new-req" style="color:var(--flag);display:none;">*</span></label><input type="text" class="form-select" id="dm_vfPocMobile" placeholder=""></div>
+        <div class="form-group" style="margin:0;"><label class="form-label">VF RM Name <span class="dm-new-req" style="color:var(--flag);display:none;">*</span></label><div id="dmwrap_vfRM"><input type="text" class="form-select" id="dm_vfRM" placeholder=""></div></div>
+        <div class="form-group" style="margin:0;"><label class="form-label">VF RM Email <span class="dm-new-req" style="color:var(--flag);display:none;">*</span></label><input type="text" class="form-select" id="dm_vfRMEmail" placeholder=""></div>
+        <div class="form-group" style="margin:0;"><label class="form-label">VF RM Mobile <span class="dm-new-req" style="color:var(--flag);display:none;">*</span></label><input type="text" class="form-select" id="dm_vfRMMobile" placeholder=""></div>
+      </div>
+
+      <div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:10px;">VF POC <span style="font-weight:400;text-transform:none;letter-spacing:0;">(mandatory when the dealer status is Retailing)</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px;">
+        <div class="form-group" style="margin:0;"><label class="form-label">VF POC Name <span class="dm-poc-req" style="color:var(--flag);display:none;">*</span></label><div id="dmwrap_vfPocName"><input type="text" class="form-select" id="dm_vfPocName" placeholder=""></div></div>
+        <div class="form-group" style="margin:0;"><label class="form-label">VF POC Email <span class="dm-poc-req" style="color:var(--flag);display:none;">*</span></label><input type="text" class="form-select" id="dm_vfPocEmail" placeholder=""></div>
+        <div class="form-group" style="margin:0;"><label class="form-label">VF POC Mobile <span class="dm-poc-req" style="color:var(--flag);display:none;">*</span></label><input type="text" class="form-select" id="dm_vfPocMobile" placeholder=""></div>
       </div>
 
       <div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:10px;">Sales Team</div>
@@ -1640,6 +1699,19 @@
 </div>
 
 
+<div class="page" id="pageTeam">
+<div class="container">
+  <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+      <div class="page-title">👥 Team</div>
+      <div class="page-sub" id="teamSub">Team hierarchy and the dealers and financiers each person looks after. Admin only.</div>
+    </div>
+    <div id="teamHeaderActions" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+  </div>
+  <div id="teamContent"></div>
+</div>
+</div>
+
 <div class="page" id="pageSnapshots">
 <div class="container">
   <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
@@ -1652,6 +1724,32 @@
   <div id="snapshotContent"></div>
 </div>
 </div>
+
+<!-- Team: add / edit member -->
+<div class="modal-overlay" id="teamMemberOverlay">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header">
+      <div><div class="modal-title" id="teamMemberTitle">Add Team Member</div><div class="modal-sub" id="teamMemberSub">Fields marked * are mandatory</div></div>
+      <button class="modal-close" onclick="closeTeamMember()">×</button>
+    </div>
+    <div class="modal-body" style="padding-top:16px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div class="form-group" style="margin:0;"><label class="form-label">Full Name <span style="color:var(--flag);">*</span></label><input type="text" class="form-select" id="tm_name" placeholder="e.g. Praveen Kumar" autocomplete="off"></div>
+        <div class="form-group" style="margin:0;"><label class="form-label">Role <span style="color:var(--flag);">*</span></label><input type="text" class="form-select" id="tm_role" list="tm_roleList" placeholder="e.g. Manager" autocomplete="off"><datalist id="tm_roleList"></datalist></div>
+        <div class="form-group" style="margin:0;"><label class="form-label">Reports to</label><select class="form-select" id="tm_reportsTo"></select></div>
+        <div class="form-group" style="margin:0;"><label class="form-label">Email</label><input type="text" class="form-select" id="tm_email" placeholder="name@eulermotors.com" autocomplete="off"></div>
+        <div class="form-group" style="margin:0;"><label class="form-label">Mobile</label><input type="text" class="form-select" id="tm_mobile" placeholder="10 digits" autocomplete="off"></div>
+      </div>
+      <div class="form-group" style="margin:0 0 12px;"><label class="form-label">Also written as <span style="font-weight:400;color:var(--text-muted);">(optional, comma-separated)</span></label><input type="text" class="form-select" id="tm_aliases" placeholder="Other spellings of this name in the dealer / financier sheets, e.g. Praveen, Praveen K" autocomplete="off"></div>
+      <div class="tm-err" id="tm_err"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeTeamMember()">Cancel</button>
+      <button class="btn btn-primary" id="tm_saveBtn" onclick="saveTeamMember()">Add Member</button>
+    </div>
+  </div>
+</div>
+
 
 <!-- Snapshot Password Modal -->
 <div class="modal-overlay" id="snapshotModalOverlay" style="display:none;">
@@ -2559,7 +2657,7 @@ function syncAddedDealersFromMaster(persist) {
   (state.addedDealers || []).forEach(function(d) {
     var m = masterByKey[norm(d.dealer) + '||' + norm(d.location)];
     if (!m) return;
-    var poc = String(m.vfPoc || '').trim(), rm = String(m.rmSales || '').trim(), did = false;
+    var poc = String(m.vfRM || '').trim(), rm = String(m.rmSales || '').trim(), did = false;
     if (poc && poc !== d.vfPoc) { d.vfPoc = poc; did = true; }
     if (rm && rm !== d.rm) { d.rm = rm; did = true; }
     if (did) changed.push(d);
@@ -2676,6 +2774,7 @@ function switchPage(page) {
   var pdpEl = document.getElementById("pageDPIRR"); if (pdpEl) pdpEl.classList.toggle("active", page === 'dpirr');
   var pmEl = document.getElementById("pageMatcher"); if (pmEl) pmEl.classList.toggle("active", page === 'matcher');
   var psEl = document.getElementById("pageSnapshots"); if (psEl) psEl.classList.toggle("active", page === 'snapshots');
+  var ptEl = document.getElementById("pageTeam"); if (ptEl) ptEl.classList.toggle("active", page === 'team');
   document.getElementById("navDealer").classList.toggle("active", page === 'dealer');
   document.getElementById("navCoverage").classList.toggle("active", page === 'coverage');
   document.getElementById("navFinancier").classList.toggle("active", page === 'financier');
@@ -2685,8 +2784,10 @@ function switchPage(page) {
   var ndpEl = document.getElementById("navDPIRR"); if (ndpEl) ndpEl.classList.toggle("active", page === 'dpirr');
   var nmEl = document.getElementById("navMatcher"); if (nmEl) nmEl.classList.toggle("active", page === 'matcher');
   var nsEl = document.getElementById("navSnapshots"); if (nsEl) nsEl.classList.toggle("active", page === 'snapshots');
+  var ntEl = document.getElementById("navTeam"); if (ntEl) ntEl.classList.toggle("active", page === 'team');
   if (page === 'matcher') { if (typeof initMatcher === 'function') initMatcher(); }
   if (page === 'snapshots') { renderSnapshots(); }
+  if (page === 'team') { renderTeam(); }
   if (page === 'taif') { renderTAIF(); }
   if (page === 'dpirr') { initDPIRR(); }
   if (page === 'coverage') { renderSummary(); renderGap(); }
@@ -2790,7 +2891,7 @@ function renderPickerList() {
 function addDealer(dealerName, location) {
   if (state.addedDealers.some(d => d.dealer===dealerName && d.location===location)) return;
   const masterObj = getDealerMasterList().find(d => d.dealerName===dealerName && d.location===location);
-  const newDealer = { dealer: dealerName, location, rm: masterObj ? (masterObj.rmSales||"") : "", vfPoc: masterObj ? (masterObj.vfPoc||"") : "" };
+  const newDealer = { dealer: dealerName, location, rm: masterObj ? (masterObj.rmSales||"") : "", vfPoc: masterObj ? (masterObj.vfRM||"") : "" };
   state.addedDealers.push(newDealer);
   const dhkNew = dealerKey(dealerName, location);
   if (!state.dealerHealth[dhkNew]) {
@@ -2922,7 +3023,7 @@ function renderDealerCard(d) {
         <div class="dealer-avatar" style="${overallHealth ? `background:var(--health-${overallHealth}-bg);border-color:var(--health-${overallHealth}-border);color:var(--health-${overallHealth}-text);` : ''}">${getInitials(d.dealer)}</div>
         <div class="dealer-info">
           <div class="dealer-name">${escHtml(d.dealer === 'COCO' ? 'COCO - ' + d.location : d.dealer)}</div>
-          <div class="dealer-rm">${escHtml(d.location)} ${(d.vfPoc || (getDealerMasterList().find(m=>m.dealerName===d.dealer&&m.location===d.location)||{}).vfPoc) ? "· VF POC: "+escHtml(d.vfPoc || (getDealerMasterList().find(m=>m.dealerName===d.dealer&&m.location===d.location)||{}).vfPoc) : ""}</div>
+          <div class="dealer-rm">${escHtml(d.location)} ${(d.vfPoc || (getDealerMasterList().find(m=>m.dealerName===d.dealer&&m.location===d.location)||{}).vfRM) ? "· VF RM: "+escHtml(d.vfPoc || (getDealerMasterList().find(m=>m.dealerName===d.dealer&&m.location===d.location)||{}).vfRM) : ""}</div>
         </div>
         <div class="dealer-badges"><span class="badge badge-count">${finCount} FI${finCount!==1?'s':''}</span></div>
 <button class="btn btn-danger btn-sm" style="padding:3px 8px;font-size:11px;" onclick="event.stopPropagation();removeAddedDealer('${escJs(d.dealer)}','${escJs(d.location||'')}')" title="Remove dealer">✕</button>
@@ -3364,7 +3465,7 @@ function exportHealthStats() {
              h3wc:h['3wc']||'—', h3wp:h['3wp']||'—', h4wcs:h['4wc_storm']||'—', h4wct:h['4wc_turbo']||'—' };
   });
   dealerRows.sort(function(a,b){ return (HEALTH_SORT[a.overall]||5)-(HEALTH_SORT[b.overall]||5)||a.name.localeCompare(b.name); });
-  var t3 = [['#','Dealer Name','Location','State','Zone','VF POC','Overall Health','3WC Health','3WP Health','4WCS Health','4WCT Health']];
+  var t3 = [['#','Dealer Name','Location','State','Zone','VF RM','Overall Health','3WC Health','3WP Health','4WCS Health','4WCT Health']];
   dealerRows.forEach(function(r,i){ t3.push([i+1,r.name,r.location,r.state,r.zone,r.poc,HEALTH_LABELS[r.overall]||r.overall,r.h3wc,r.h3wp,r.h4wcs,r.h4wct]); });
 
   var wb = XLSX.utils.book_new();
@@ -3382,7 +3483,7 @@ function exportDealerFICount() {
     masterMap[dealerKey(m.dealerName||m.dealer||'', m.location||'')] = m;
   });
 
-  var header = ['#', 'Dealer Name', 'Location', 'State', 'Zone', 'VF POC', 'Dealer Type', 'Status',
+  var header = ['#', 'Dealer Name', 'Location', 'State', 'Zone', 'VF RM', 'Dealer Type', 'Status',
                  '3WC FIs', '3WP FIs', '4WCS FIs', '4WCT FIs', 'Total FIs'];
   var rows = [header];
 
@@ -3412,7 +3513,7 @@ function exportDealerFICount() {
       loc,
       master.state || d.state || '',
       master.zone  || d.zone  || '',
-      master.vfPoc || d.vfPoc || '',
+      master.vfRM || d.vfPoc || '',
       master.dodoCocoType || d.dodoCocoType || '',
       master.dealerStatus || d.dealerStatus || '',
       counts['3wc'],
@@ -3643,7 +3744,7 @@ function updateMultiFilterLabels() {
   var locCount = _multiFilterState.loc.length;
   var pocLabel = document.getElementById('pocFilterLabel');
   var locLabel = document.getElementById('locFilterLabel');
-  if (pocLabel) pocLabel.textContent = pocCount ? pocCount+' SPOC'+(pocCount>1?'s':'')+' selected' : 'All VF SPOCs';
+  if (pocLabel) pocLabel.textContent = pocCount ? pocCount+' VF RM'+(pocCount>1?'s':'')+' selected' : 'All VF RMs';
   if (locLabel) locLabel.textContent = locCount ? locCount+' Location'+(locCount>1?'s':'')+' selected' : 'All Locations';
 }
 
@@ -4028,7 +4129,7 @@ function closeConfirmFinModal() {
 
 const DM_FIELDS = [
   "zone","state","location","dealerCode","dealerName","retailingDate","dealerPrinciple","dealerEmail","dealerPhone",
-  "dodoCocoType","dealerStatus","vfPoc","vfPocEmail","vfPocMobile",
+  "dodoCocoType","dealerStatus","vfRM","vfRMEmail","vfRMMobile","vfPocName","vfPocEmail","vfPocMobile",
   "zmSales","zmEmail","zmMobile","rmSales","rmEmail","rmMobile","asmSales","asmEmail","asmMobile"
 ];
 
@@ -4234,7 +4335,7 @@ function toggleDmPocFilter() {
 function populateDmPocFilter() {
   var container = document.getElementById('dmPocFilterItems');
   if (!container) return;
-  var pocs = Array.from(new Set(getDealerMasterList().map(function(d){ return d.vfPoc||''; }).filter(Boolean))).sort();
+  var pocs = Array.from(new Set(getDealerMasterList().map(function(d){ return d.vfRM||''; }).filter(Boolean))).sort();
   container.innerHTML = pocs.map(function(v) {
     var checked = _dmPocFilter.indexOf(v) > -1;
     return '<label class="multi-filter-item"><input type="checkbox" value="' + escHtml(v) + '" ' + (checked?'checked':'') + '><span>' + escHtml(v) + '</span></label>';
@@ -4245,7 +4346,7 @@ function populateDmPocFilter() {
       if (cb.checked) { if (_dmPocFilter.indexOf(val)===-1) _dmPocFilter.push(val); }
       else { var i=_dmPocFilter.indexOf(val); if (i>-1) _dmPocFilter.splice(i,1); }
       var label = document.getElementById('dmPocFilterLabel');
-      if (label) label.textContent = _dmPocFilter.length ? _dmPocFilter.length+' SPOC'+(_dmPocFilter.length>1?'s':'')+' selected' : 'All VF SPOCs';
+      if (label) label.textContent = _dmPocFilter.length ? _dmPocFilter.length+' VF RM'+(_dmPocFilter.length>1?'s':'')+' selected' : 'All VF RMs';
       renderDealerMaster();
     });
   });
@@ -4254,7 +4355,7 @@ function populateDmPocFilter() {
 function clearDmPocFilter() {
   _dmPocFilter = [];
   var label = document.getElementById('dmPocFilterLabel');
-  if (label) label.textContent = 'All VF SPOCs';
+  if (label) label.textContent = 'All VF RMs';
   populateDmPocFilter();
   renderDealerMaster();
 }
@@ -4262,7 +4363,7 @@ function clearDmPocFilter() {
 function clearDealerMasterFilters() {
   _dmPocFilter=[]; _dmZoneFilter=[]; _dmStateFilter=[]; _dmStatusFilter=[]; _dmSort={col:null,dir:1};
   ['dmPocFilterLabel','dmZoneFilterLabel','dmStateFilterLabel','dmStatusFilterLabel'].forEach(function(id){
-    var el=document.getElementById(id); if(el) el.textContent=id==='dmPocFilterLabel'?'All VF SPOCs':id==='dmZoneFilterLabel'?'All Zones':id==='dmStateFilterLabel'?'All States':'All Statuses';
+    var el=document.getElementById(id); if(el) el.textContent=id==='dmPocFilterLabel'?'All VF RMs':id==='dmZoneFilterLabel'?'All Zones':id==='dmStateFilterLabel'?'All States':'All Statuses';
   });
   document.getElementById("dealerMasterSearch").value = "";
   document.getElementById("dmFilterType").value = "";
@@ -4293,7 +4394,7 @@ function renderDealerMaster(skipDropdowns) {
     if (_dmStateFilter.length  && _dmStateFilter.indexOf(d.state||'')        === -1) return false;
     if (_dmStatusFilter.length && _dmStatusFilter.indexOf(d.dealerStatus||'') === -1) return false;
     if (fType && d.dodoCocoType !== fType) return false;
-    if (dmSelPocs.length && dmSelPocs.indexOf(d.vfPoc||'') === -1) return false;
+    if (dmSelPocs.length && dmSelPocs.indexOf(d.vfRM||'') === -1) return false;
     return true;
   });
 
@@ -4377,7 +4478,8 @@ function renderDealerMaster(skipDropdowns) {
       cell(d.dealerPrinciple, 140) + cell(d.dealerEmail, 150) + cell(d.dealerPhone) +
       '<td><span class="badge badge-count">' + escHtml(d.dodoCocoType||"—") + '</span></td>' +
       '<td><span class="badge" style="' + statusStyle(d.dealerStatus) + '">' + escHtml(d.dealerStatus||"—") + '</span></td>' +
-      cell(d.vfPoc) + cell(d.vfPocEmail, 150) + cell(d.vfPocMobile) +
+      cell(d.vfRM) + cell(d.vfRMEmail, 150) + cell(d.vfRMMobile) +
+      cell(d.vfPocName) + cell(d.vfPocEmail, 150) + cell(d.vfPocMobile) +
       cell(d.zmSales) + cell(d.zmEmail, 150) + cell(d.zmMobile) +
       cell(d.rmSales) + cell(d.rmEmail, 150) + cell(d.rmMobile) +
       cell(d.asmSales) + cell(d.asmEmail, 150) + cell(d.asmMobile) +
@@ -4389,7 +4491,7 @@ function renderDealerMaster(skipDropdowns) {
 
   document.getElementById("dealerMasterTable").innerHTML =
     '<div style="overflow-x:auto;">' +
-    '<table class="dealer-table" style="min-width:2250px;">' +
+    '<table class="dealer-table" style="min-width:2650px;">' +
     '<thead><tr>' +
     '<th style="width:44px;text-align:center;">S.No</th>' +
     '<th>Zone</th><th style="cursor:pointer;user-select:none;" onclick="sortDealerMaster(\'state\')">State'+dmSortIcon('state')+'</th><th style="cursor:pointer;user-select:none;" onclick="sortDealerMaster(\'location\')">Location'+dmSortIcon('location')+'</th>' +
@@ -4398,7 +4500,8 @@ function renderDealerMaster(skipDropdowns) {
     '<th>Retailing Date</th>' +
     '<th>Dealer Principle</th><th>Email</th><th>Phone</th>' +
     '<th>Type</th><th style="cursor:pointer;user-select:none;" onclick="sortDealerMaster(\'status\')">Status'+dmSortIcon('status')+'</th>' +
-    '<th>VF POC</th><th>VF POC Email</th><th>VF POC Mobile</th>' +
+    '<th>VF RM</th><th>VF RM Email</th><th>VF RM Mobile</th>' +
+    '<th>VF POC Name</th><th>VF POC Email</th><th>VF POC Mobile</th>' +
     '<th>ZM (Sales)</th><th>ZM Email</th><th>ZM Mobile</th>' +
     '<th>RM (Sales)</th><th>RM Email</th><th>RM Mobile</th>' +
     '<th>ASM (Sales)</th><th>ASM Email</th><th>ASM Mobile</th>' +
@@ -4406,7 +4509,50 @@ function renderDealerMaster(skipDropdowns) {
     '</tr></thead><tbody>' + rows + '</tbody></table></div>';
 }
 
+// ── VF RM Name / VF POC Name are picked from the people listed in the Team tab ──
+// Only the names are fetched (/api/team_names, no password: the Dealer Master already shows them). While the Team tab has
+// nobody yet, or the list cannot be fetched, the two fields stay plain text boxes so adding dealers is never blocked.
+var _dmTeamNames = null;   // null until the first fetch finishes
+var DM_TEAM_NAME_KEYS = ['vfRM', 'vfPocName'];
+function dmLoadTeamNames() {
+  return API.get('/api/team_names').then(function(r) {
+    _dmTeamNames = (r && Array.isArray(r.names)) ? r.names : [];
+    return _dmTeamNames;
+  }).catch(function() { return _dmTeamNames || []; });
+}
+function dmRenderNameControls() {
+  var names = _dmTeamNames || [];
+  DM_TEAM_NAME_KEYS.forEach(function(key) {
+    var wrap = document.getElementById('dmwrap_' + key), el = document.getElementById('dm_' + key);
+    if (!wrap || !el) return;
+    var cur = String(el.value || '');
+    if (!names.length) {                                    // nothing to pick from: plain text box
+      if (el.tagName !== 'INPUT') { wrap.innerHTML = '<input type="text" class="form-select" id="dm_' + key + '" placeholder="">'; document.getElementById('dm_' + key).value = cur; }
+      document.getElementById('dm_' + key).placeholder = 'No team members yet: type the name';
+      return;
+    }
+    var sig = names.join('\u0001') + '\u0002' + cur;
+    if (el.tagName === 'SELECT' && el.dataset.sig === sig) return;       // already up to date: leave an open list alone
+    var extra = cur && names.indexOf(cur) === -1;           // a saved name that is not in the Team tab: keep it selectable
+    wrap.innerHTML = '<select class="form-select" id="dm_' + key + '"><option value="">— Select —</option>' +
+      names.map(function(n){ return '<option value="' + escHtml(n) + '">' + escHtml(n) + '</option>'; }).join('') +
+      (extra ? '<option value="' + escHtml(cur) + '">' + escHtml(cur) + ' (not in Team tab)</option>' : '') + '</select>';
+    var sel = document.getElementById('dm_' + key); sel.value = cur; sel.dataset.sig = sig;
+  });
+}
+function dmRefreshNameControls() {
+  dmRenderNameControls();                                   // at once, from what is already known
+  dmLoadTeamNames().then(function() {                       // then with the latest Team tab
+    if (document.getElementById('dealerMasterModalOverlay').classList.contains('show')) dmRenderNameControls();
+  });
+}
+
 function clearDealerMasterModal() {
+  // back to plain text boxes first: a saved name that is not on the Team list could not be assigned to a dropdown
+  DM_TEAM_NAME_KEYS.forEach(function(key) {
+    var wrap = document.getElementById('dmwrap_' + key);
+    if (wrap) wrap.innerHTML = '<input type="text" class="form-select" id="dm_' + key + '" placeholder="">';
+  });
   DM_FIELDS.forEach(function(key) {
     var el = document.getElementById("dm_" + key);
     if (el) { el.value = ""; el.style.borderColor = ""; }
@@ -4418,7 +4564,7 @@ function clearDealerMasterModal() {
 var DM_REQUIRED_WHEN_NEW = [
   ['dealerPrinciple', 'Dealer Principle Name'], ['dealerEmail', 'Dealer Email ID'], ['dealerPhone', 'Dealer Phone No'],
   ['dodoCocoType', 'DODO / COCO'], ['dealerStatus', 'Dealer Status'],
-  ['vfPoc', 'VF POC Name'], ['vfPocEmail', 'VF POC Email'], ['vfPocMobile', 'VF POC Mobile'],
+  ['vfRM', 'VF RM'], ['vfRMEmail', 'VF RM Email'], ['vfRMMobile', 'VF RM Mobile'],
   ['zmSales', 'ZM (Sales)'], ['zmEmail', 'ZM Email'], ['zmMobile', 'ZM Mobile'],
   ['rmSales', 'RM (Sales)'], ['rmEmail', 'RM Email'], ['rmMobile', 'RM Mobile'],
   ['asmSales', 'ASM (Sales)'], ['asmEmail', 'ASM Email'], ['asmMobile', 'ASM Mobile']
@@ -4431,13 +4577,16 @@ var DM_REQUIRED_WHEN_NEW = [
 // Dealer Code and Retailing Date are mandatory ONLY for a DODO dealer whose status is Retailing.
 // COCO dealers, and DODO dealers in any other status, may leave both blank.
 var DM_CODE_DATE_FIELDS = [['dealerCode', 'Dealer Code'], ['retailingDate', 'Dealer Retailing Date']];
+// VF POC Name / Email / Mobile are mandatory for every dealer whose status is Retailing (DODO or COCO), when adding and when editing.
+var DM_POC_FIELDS = [['vfPocName', 'VF POC Name'], ['vfPocEmail', 'VF POC Email'], ['vfPocMobile', 'VF POC Mobile']];
 var DM_LABELS = { zone: 'Zone', state: 'State', location: 'Location', dealerName: 'Dealer Name' };
+DM_POC_FIELDS.forEach(function(f){ DM_LABELS[f[0]] = f[1]; });
 DM_CODE_DATE_FIELDS.forEach(function(f){ DM_LABELS[f[0]] = f[1]; });
 DM_REQUIRED_WHEN_NEW.forEach(function(f){ DM_LABELS[f[0]] = f[1]; });
-var DM_EMAIL_KEYS  = ['dealerEmail', 'vfPocEmail', 'zmEmail', 'rmEmail', 'asmEmail'];
-var DM_MOBILE_KEYS = ['vfPocMobile', 'zmMobile', 'rmMobile', 'asmMobile'];            // Indian mobile: 10 digits, starts with 6-9
+var DM_EMAIL_KEYS  = ['dealerEmail', 'vfRMEmail', 'vfPocEmail', 'zmEmail', 'rmEmail', 'asmEmail'];
+var DM_MOBILE_KEYS = ['vfRMMobile', 'vfPocMobile', 'zmMobile', 'rmMobile', 'asmMobile'];            // Indian mobile: 10 digits, starts with 6-9
 var DM_PHONE_KEYS  = ['dealerPhone'];                                                 // 10 digits (may also be a landline with STD code)
-var DM_NAME_KEYS   = ['state', 'location', 'dealerName', 'dealerPrinciple', 'vfPoc', 'zmSales', 'rmSales', 'asmSales'];
+var DM_NAME_KEYS   = ['state', 'location', 'dealerName', 'dealerPrinciple', 'vfRM', 'vfPocName', 'zmSales', 'rmSales', 'asmSales'];
 var DM_PLACEHOLDER_RE = /^(na|n\/a|n\.a\.?|nil|none|null|nan|tbd|tba|test|dummy|unknown|xx+|\.+|-+|\?+|_+)$/i;
 // Retailing date: only the MONTH and YEAR are captured. The form's month picker gives yyyy-mm, and that is what is stored.
 // Whatever else may be in the sheet (a full date from before, 11/2026, Nov 2026, 15/11/2026 ...) is understood and shown as a month.
@@ -4527,9 +4676,14 @@ function dmCodeDateRequired() {
   var t = document.getElementById('dm_dodoCocoType'), st = document.getElementById('dm_dealerStatus');
   return !!t && !!st && String(t.value || '').trim().toUpperCase() === 'DODO' && String(st.value || '').trim() === 'Retailing';
 }
+function dmPocRequired() {
+  var st = document.getElementById('dm_dealerStatus');
+  return !!st && String(st.value || '').trim() === 'Retailing';
+}
 function dmRefreshCodeDateAsterisks() {
-  var on = dmCodeDateRequired();
+  var on = dmCodeDateRequired(), pocOn = dmPocRequired();
   document.querySelectorAll('#dealerMasterModalOverlay .dm-cd-req').forEach(function(sp){ sp.style.display = on ? '' : 'none'; });
+  document.querySelectorAll('#dealerMasterModalOverlay .dm-poc-req').forEach(function(sp){ sp.style.display = pocOn ? '' : 'none'; });
 }
 function dmShowNewAsterisks(show) {
   document.querySelectorAll('#dealerMasterModalOverlay .dm-new-req').forEach(function(sp){ sp.style.display = show ? '' : 'none'; });
@@ -4539,16 +4693,18 @@ function dmShowNewAsterisks(show) {
     o.addEventListener('change', function(e){ if (e.target && (e.target.id === 'dm_dodoCocoType' || e.target.id === 'dm_dealerStatus')) {
       dmRefreshCodeDateAsterisks();
       if (!dmCodeDateRequired()) ['dm_dealerCode', 'dm_retailingDate'].forEach(function(id){ var el = document.getElementById(id); if (el) el.style.borderColor = ''; });
+      if (!dmPocRequired()) ['dm_vfPocName', 'dm_vfPocEmail', 'dm_vfPocMobile'].forEach(function(id){ var el = document.getElementById(id); if (el) el.style.borderColor = ''; });
     } }); } })();
 
 function openAddDealerMasterModal() {
   editingDealerIdx = null;
   clearDealerMasterModal();
   document.getElementById("dealerMasterModalTitle").textContent = "Add Dealer";
-  document.getElementById("dealerMasterModalSub").textContent = "All fields are mandatory except Dealer Code and Retailing Date, which are mandatory only for a DODO dealer in Retailing status";
+  document.getElementById("dealerMasterModalSub").textContent = "All fields are mandatory except Dealer Code and Retailing Date (mandatory only for a DODO dealer in Retailing status) and VF POC Name / Email / Mobile (mandatory when the status is Retailing)";
   dmShowNewAsterisks(true);
   dmRefreshCodeDateAsterisks();
   dmLockIdentity(false);
+  dmRefreshNameControls();
   document.getElementById("dealerMasterSaveBtn").textContent = "Add Dealer";
   document.getElementById("dealerMasterModalOverlay").classList.add("show");
   setTimeout(function(){ document.getElementById("dm_dealerName").focus(); }, 50);
@@ -4565,10 +4721,11 @@ function openEditDealerMasterModal(idx) {
     if (el) el.value = key === 'retailingDate' ? dmToMonth(d[key]) : (d[key] || "");
   });
   document.getElementById("dealerMasterModalTitle").textContent = "Edit Dealer";
-  document.getElementById("dealerMasterModalSub").textContent = d.dealerName + (d.location ? " · " + d.location : "") + " · name and location cannot be changed · Dealer Code and Retailing Date are mandatory only for a DODO dealer in Retailing status";
+  document.getElementById("dealerMasterModalSub").textContent = d.dealerName + (d.location ? " · " + d.location : "") + " · name and location cannot be changed · Dealer Code and Retailing Date are mandatory only for a DODO dealer in Retailing status · VF POC details are mandatory when the status is Retailing";
   dmShowNewAsterisks(false);
   dmRefreshCodeDateAsterisks();
   dmLockIdentity(true, d);
+  dmRefreshNameControls();
   document.getElementById("dealerMasterSaveBtn").textContent = "Save Changes";
   document.getElementById("dealerMasterModalOverlay").classList.add("show");
 }
@@ -4602,6 +4759,19 @@ function saveDealerMaster() {
     return;
   }
 
+  var dmPocReq = dmPocRequired();
+  var dmPocMissing = DM_POC_FIELDS.filter(function(f) {
+    var el = document.getElementById("dm_" + f[0]);
+    var empty = dmPocReq && (!el || !el.value.trim());
+    if (el) el.style.borderColor = empty ? 'var(--flag)' : '';
+    return empty;
+  });
+  if (dmPocMissing.length) {
+    var pocEl = document.getElementById("dm_" + dmPocMissing[0][0]); if (pocEl) pocEl.focus();
+    toast("⚠ " + dmPocMissing.map(function(f){ return f[1]; }).join(", ") + (dmPocMissing.length === 1 ? " is" : " are") + " required for a dealer in Retailing status.");
+    return;
+  }
+
   if (editingDealerIdx === null) {
     var dmMissing = DM_REQUIRED_WHEN_NEW.filter(function(f) {
       var el = document.getElementById("dm_" + f[0]);
@@ -4624,10 +4794,11 @@ function saveDealerMaster() {
     var el = document.getElementById("dm_" + key);
     var raw = el ? el.value.trim() : "";
     var changed = original === null || raw !== String(original[key] || '').trim();
-    var err = changed ? dmCheckValue(key, raw) : '';
+    var isPick = !!el && el.tagName === 'SELECT';      // a name picked from the Team tab needs no format check
+    var err = changed && !isPick ? dmCheckValue(key, raw) : '';
     if (el) { el.style.borderColor = err ? 'var(--flag)' : ''; el.title = err ? ((DM_LABELS[key] || key) + ' ' + err) : ''; }
     if (err) dmErrors.push({ key: key, msg: (DM_LABELS[key] || key) + ' ' + err });
-    record[key] = changed ? dmNormalizeValue(key, raw) : raw;
+    record[key] = changed && !isPick ? dmNormalizeValue(key, raw) : raw;
   });
   if (original !== null) {                       // editing: the identity comes from the stored dealer, whatever the form holds
     if (String(original.dealerName || '').trim()) record.dealerName = original.dealerName;
@@ -5988,7 +6159,7 @@ function xlsxDownload(rows, sheetName, fileName) {
 }
 
 function exportDealerDashboard() {
-  const headers = ["Dealer", "Location", "VF POC", "Financiers", "Overall Health",
+  const headers = ["Dealer", "Location", "VF RM", "Financiers", "Overall Health",
     "3WC Health", "3WP Health", "4WCS Health", "4WCT Health"];
   const rows = [headers, ...state.addedDealers.map(d => {
     const fins = Object.keys(getDealerFinanciers(d.dealer, d.location));
@@ -6026,14 +6197,15 @@ function exportFIMaster() {
 
 function exportDealerMaster() {
   const headers = ["Zone","State","Location","Dealer Code","Dealer Name","Dealer Retailing Date","Dealer Principle",
-    "Email","Phone","Type","Status","VF POC","VF POC Email","VF POC Mobile",
+    "Email","Phone","Type","Status","VF RM","VF RM Email","VF RM Mobile","VF POC Name","VF POC Email","VF POC Mobile",
     "ZM Sales","ZM Email","ZM Mobile","RM Sales","RM Email","RM Mobile",
     "ASM Sales","ASM Email","ASM Mobile"];
   const list = getDealerMasterList();
   const rows = [headers, ...list.map(d => [
     d.zone||"", d.state||"", d.location||"", d.dealerCode||"", d.dealerName||"", dmFmtMonth(d.retailingDate), d.dealerPrinciple||"",
     d.dealerEmail||"", d.dealerPhone||"", d.dodoCocoType||"", d.dealerStatus||"",
-    d.vfPoc||"", d.vfPocEmail||"", d.vfPocMobile||"",
+    d.vfRM||"", d.vfRMEmail||"", d.vfRMMobile||"",
+    d.vfPocName||"", d.vfPocEmail||"", d.vfPocMobile||"",
     d.zmSales||"", d.zmEmail||"", d.zmMobile||"",
     d.rmSales||"", d.rmEmail||"", d.rmMobile||"",
     d.asmSales||"", d.asmEmail||"", d.asmMobile||""
@@ -9295,7 +9467,7 @@ function onDPDealerChange() {
   if (stateEl) stateEl.value = d.state || '';
   if (cityEl)  cityEl.value  = d.location || '';
   if (salesEl) salesEl.value = d.rmSales || '';
-  if (vfEl)    vfEl.value    = d.vfPoc || '';
+  if (vfEl)    vfEl.value    = d.vfRM || '';
   if (cocoEl)  cocoEl.value  = d.dodoCocoType || '';
 
   // ESP can vary by state (e.g. a state government subsidy) — recompute it if
@@ -10858,7 +11030,7 @@ function onSnapDrillTypeChange() {
   if (!type) { valSel.style.display='none'; renderSnapshots(); return; }
   // Build options from current state
   var opts = [];
-  if (type === 'poc')    opts = Array.from(new Set(getDealerMasterList().map(function(d){ return d.vfPoc||''; }).filter(Boolean))).sort();
+  if (type === 'poc')    opts = Array.from(new Set(getDealerMasterList().map(function(d){ return d.vfRM||''; }).filter(Boolean))).sort();
   if (type === 'zone')   opts = Array.from(new Set(getDealerMasterList().map(function(d){ return d.zone||''; }).filter(Boolean))).sort();
   if (type === 'state')  opts = Array.from(new Set(getDealerMasterList().map(function(d){ return d.state||''; }).filter(Boolean))).sort();
   if (type === 'dealer') opts = state.addedDealers.map(function(d){ return d.dealer + (d.location?' ('+d.location+')':''); }).sort();
@@ -11076,7 +11248,7 @@ function computeSnapshot(month, year, date) {
   // POC aggregates
   var poc_data = {};
   dealers.forEach(function(d) {
-    var poc = (d.vfPoc||'').trim(); if (!poc) return;
+    var poc = (d.vfRM||d.vfPoc||'').trim(); if (!poc) return;
     var dk  = dealerKey(d.dealerName||d.dealer||'', d.location||'');
     var dh  = dealer_data[dk];
     if (!dh) return;
@@ -11181,7 +11353,7 @@ function renderSnapshots() {
       var dk2 = dealerKey(d.dealerName||d.dealer||'', d.location||'');
       var dh2 = liveDD[dk2]; if (!dh2) return;
       function inc(obj, key) { if (!key) return; if (!obj[key]) obj[key]={total:0,star:0,green:0,amber:0,red:0}; obj[key].total++; obj[key][dh2.overall]=(obj[key][dh2.overall]||0)+1; }
-      inc(livePoc,  (d.vfPoc||'').trim());
+      inc(livePoc,  (d.vfRM||d.vfPoc||'').trim());
       inc(liveZone, (d.zone||'').trim());
       inc(liveState,(d.state||'').trim());
     });
@@ -11215,7 +11387,7 @@ function renderSnapshots() {
     // Compute retailing dealers in this drill slice
     var drillRetailDealers = getDealerMasterList().filter(function(d){
       if ((d.dealerStatus||'').toLowerCase() !== 'retailing') return false;
-      if (_snapDrillType === 'poc')    return (d.vfPoc||'').trim()  === _snapDrillValue;
+      if (_snapDrillType === 'poc')    return (d.vfRM||d.vfPoc||'').trim()  === _snapDrillValue;
       if (_snapDrillType === 'zone')   return (d.zone||'').trim()   === _snapDrillValue;
       if (_snapDrillType === 'state')  return (d.state||'').trim()  === _snapDrillValue;
       if (_snapDrillType === 'dealer') {
@@ -11487,6 +11659,313 @@ function renderSnapshots() {
   }
 
   container.innerHTML = currentCard + html;
+}
+
+
+// ══════════════════════════════════════════════════════════════
+// TEAM VIEW — one user, "admin", and a password (the server's TEAM_ADMIN_PASSWORD setting). Only the admin opens this tab and
+// changes it; the people shown here are just records (name, role, who they report to) and never sign in. Everything is
+// checked on the server: no team data is fetched before a correct password, and the password is kept in memory only
+// (never in browser storage), so a page reload signs the admin out.
+// ══════════════════════════════════════════════════════════════
+var _team = { auth: null, members: [], view: 'chart', selected: '', collapsed: {}, search: '', error: '', busy: false };
+var TEAM_ROLE_SUGGESTIONS = ['Head of VF', 'Senior Manager', 'Manager', 'Assistant Manager', 'Executive', 'Analyst'];
+
+function tmNorm(v) { return String(v == null ? '' : v).trim().toLowerCase(); }
+function tmSignedIn() { return _team.auth !== null; }
+function tmById(id) { var k = tmNorm(id); return _team.members.filter(function(m){ return tmNorm(m.memberId) === k; })[0] || null; }
+
+function renderTeam() { tmPaint(); }
+
+function tmSignOut() {
+  _team.auth = null; _team.members = []; _team.selected = ''; _team.search = ''; _team.error = '';
+  closeTeamMember();
+  tmPaint();
+}
+
+function tmEnter(e, fn) { if (e && e.key === 'Enter') fn(); }
+
+// ── Sign-in ──
+function tmGateHtml() {
+  return '<div class="tm-gate"><h3>🔒 Team sign-in</h3>' +
+    '<p>This view is private. Enter the admin password to open it.</p>' +
+    '<div class="form-group" style="margin:0 0 10px;"><label class="form-label">Username</label><input type="text" class="form-select" id="tmSignUser" value="admin" readonly style="opacity:0.75;cursor:not-allowed;"></div>' +
+    '<div class="form-group" style="margin:0;"><label class="form-label">Password</label><input type="password" class="form-select" id="tmSignPass" autocomplete="off" onkeydown="tmEnter(event, tmSignIn)"></div>' +
+    '<div class="tm-err" id="tmGateErr">' + escHtml(_team.error || '') + '</div>' +
+    '<button class="btn btn-primary" id="tmSignBtn" style="margin-top:6px;" onclick="tmSignIn()">Sign in</button></div>';
+}
+
+function tmGateError(msg) {
+  _team.error = msg || '';
+  var el = document.getElementById('tmGateErr'); if (el) el.textContent = _team.error;
+}
+
+async function tmSignIn() {
+  if (_team.busy) return;
+  var pass = document.getElementById('tmSignPass').value || '';
+  if (!pass) { tmGateError('Enter the password.'); return; }
+  _team.busy = true; tmGateError('');
+  try {
+    var res = await API.post('/api/team_signin', { username: 'admin', password: pass });
+    if (!res || !res.ok) { tmGateError((res && res.error) || 'Sign-in failed.'); return; }
+    _team.auth = pass; _team.members = res.members || []; _team.error = ''; _team.view = 'chart';
+    _team.selected = '';
+    tmPaint();
+  } catch (e) { tmGateError('Could not sign in. Check your connection and try again.'); }
+  finally { _team.busy = false; }
+}
+
+// ── Numbers: who looks after which dealers / financiers ──
+function tmIndex() {
+  var byId = {}, kids = {};
+  _team.members.forEach(function(m){ byId[tmNorm(m.memberId)] = m; });
+  _team.members.forEach(function(m) {
+    var p = tmNorm(m.reportsTo), k = (p && byId[p] && p !== tmNorm(m.memberId)) ? p : '';
+    (kids[k] = kids[k] || []).push(m);
+  });
+  Object.keys(kids).forEach(function(k){ kids[k].sort(function(a, b){ return a.name.localeCompare(b.name); }); });
+  return { byId: byId, kids: kids };
+}
+function tmDealerKey(d) { return tmNorm(d.dealerName) + '||' + tmNorm(d.location); }
+
+function tmCalc() {
+  var idx = tmIndex(), dealers = (typeof getDealerMasterList === 'function' ? getDealerMasterList() : []) || [], fins = (state && state.financiersMeta) || [];
+  var calc = {}, claimed = {};
+  _team.members.forEach(function(m) {
+    var names = {};
+    [m.name].concat(String(m.aliases || '').split(',')).forEach(function(n){ n = tmNorm(n); if (n) { names[n] = 1; claimed[n] = 1; } });
+    calc[tmNorm(m.memberId)] = {
+      dealers: dealers.filter(function(d){ return names[tmNorm(d.vfRM)] || names[tmNorm(d.vfPocName)]; }),
+      fins: fins.filter(function(f){ return names[tmNorm(f.spoc)] || names[tmNorm(f.secondaryPoc)]; })
+    };
+  });
+  function collect(id, seen) {
+    var out = { d: {}, f: {}, people: 0 };
+    if (seen[id]) return out;
+    seen[id] = 1;
+    var c = calc[id]; if (!c) return out;
+    c.dealers.forEach(function(d){ out.d[tmDealerKey(d)] = 1; });
+    c.fins.forEach(function(f){ out.f[tmNorm(f.name)] = 1; });
+    (idx.kids[id] || []).forEach(function(k) {
+      var s = collect(tmNorm(k.memberId), seen);
+      Object.keys(s.d).forEach(function(x){ out.d[x] = 1; });
+      Object.keys(s.f).forEach(function(x){ out.f[x] = 1; });
+      out.people += 1 + s.people;
+    });
+    return out;
+  }
+  Object.keys(calc).forEach(function(id) {
+    var t = collect(id, {});
+    calc[id].teamDealers = Object.keys(t.d).length; calc[id].teamFins = Object.keys(t.f).length; calc[id].teamPeople = t.people;
+    calc[id].direct = (idx.kids[id] || []).length;
+  });
+  var unmatched = {};
+  var addU = function(n, kind, key) { var k = tmNorm(n); if (!k || claimed[k]) return; (unmatched[k] = unmatched[k] || { name: String(n).trim(), d: {}, f: {} })[kind][key] = 1; };
+  dealers.forEach(function(d) { addU(d.vfRM, 'd', tmDealerKey(d)); addU(d.vfPocName, 'd', tmDealerKey(d)); });
+  fins.forEach(function(f) { addU(f.spoc, 'f', tmNorm(f.name)); addU(f.secondaryPoc, 'f', tmNorm(f.name)); });
+  var coveredD = {}, coveredF = {};
+  Object.keys(calc).forEach(function(id){ calc[id].dealers.forEach(function(d){ coveredD[tmDealerKey(d)] = 1; }); calc[id].fins.forEach(function(f){ coveredF[tmNorm(f.name)] = 1; }); });
+  var depth = 0;
+  (function walk(id, lvl, seen) { if (seen[id]) return; seen[id] = 1; depth = Math.max(depth, lvl); (idx.kids[id] || []).forEach(function(k){ walk(tmNorm(k.memberId), lvl + 1, seen); }); })('', 0, {});
+  return { idx: idx, calc: calc, unmatched: Object.keys(unmatched).map(function(k){ return unmatched[k]; }).sort(function(a, b){
+      return (Object.keys(b.d).length + Object.keys(b.f).length) - (Object.keys(a.d).length + Object.keys(a.f).length); }),
+    coveredD: Object.keys(coveredD).length, coveredF: Object.keys(coveredF).length, totalD: dealers.length, totalF: fins.length, levels: depth };
+}
+
+// ── Painting ──
+function tmPaint() {
+  var content = document.getElementById('teamContent'), actions = document.getElementById('teamHeaderActions'), sub = document.getElementById('teamSub');
+  if (!content) return;
+  var dl = document.getElementById('tm_roleList');
+  if (dl) {
+    var roles = TEAM_ROLE_SUGGESTIONS.slice();
+    _team.members.forEach(function(m){ if (m.role && roles.indexOf(m.role) === -1) roles.push(m.role); });
+    dl.innerHTML = roles.map(function(r){ return '<option value="' + escHtml(r) + '"></option>'; }).join('');
+  }
+  if (!tmSignedIn()) {
+    if (actions) actions.innerHTML = '';
+    if (sub) sub.textContent = 'Team hierarchy and the dealers and financiers each person looks after. Admin only.';
+    content.innerHTML = tmGateHtml();
+    setTimeout(function(){ var p = document.getElementById('tmSignPass'); if (p && currentPage === 'team') p.focus(); }, 30);
+    return;
+  }
+  if (sub) sub.textContent = 'Signed in as admin';
+  if (actions) actions.innerHTML =
+    '<button class="btn btn-primary btn-sm" onclick="openTeamMember()">+ Add Member</button>' +
+    '<button class="btn btn-secondary btn-sm" onclick="tmSignOut()">Sign out</button>';
+  var c = tmCalc();
+  if (_team.selected && !tmById(_team.selected)) _team.selected = '';
+  var unNote = '';
+  if (c.unmatched.length) {
+    unNote = '<div class="tm-note"><b>' + c.unmatched.length + ' name' + (c.unmatched.length === 1 ? '' : 's') + ' in the dealer / financier sheets ' +
+      (c.unmatched.length === 1 ? 'is' : 'are') + ' not matched to anyone on the team:</b> ' +
+      c.unmatched.slice(0, 12).map(function(u){ var n = Object.keys(u.d).length, f = Object.keys(u.f).length;
+        return escHtml(u.name) + ' (' + (n ? n + ' dealer' + (n === 1 ? '' : 's') : '') + (n && f ? ', ' : '') + (f ? f + ' financier' + (f === 1 ? '' : 's') : '') + ')'; }).join(' · ') +
+      (c.unmatched.length > 12 ? ' · …' : '') + '<br>Add them as members, or put the spelling used in the sheets into a member’s "Also written as" field.</div>';
+  }
+  var strip = '<div class="tm-strip">' +
+    tmStat('Members', _team.members.length, c.levels + ' level' + (c.levels === 1 ? '' : 's')) +
+    tmStat('Dealers covered', c.coveredD, 'of ' + c.totalD + ' in the Dealer Master') +
+    tmStat('Financiers covered', c.coveredF, 'of ' + c.totalF + ' in the FI Master') + '</div>';
+  var bar = '<div class="tm-bar"><div class="tm-seg"><button class="' + (_team.view === 'chart' ? 'on' : '') + '" onclick="tmSetView(\'chart\')">Hierarchy</button>' +
+    '<button class="' + (_team.view === 'table' ? 'on' : '') + '" onclick="tmSetView(\'table\')">Directory</button></div>' +
+    (_team.view === 'chart' ? '<button class="btn btn-secondary btn-sm" onclick="tmExpandAll(true)">Expand all</button><button class="btn btn-secondary btn-sm" onclick="tmExpandAll(false)">Collapse all</button>' :
+      '<input type="text" class="search-box" id="tmSearch" placeholder="Search name, role, email…" value="' + escHtml(_team.search) + '" oninput="tmSearchInput(this.value)" style="max-width:260px;">') + '</div>';
+  var body = _team.view === 'chart'
+    ? '<div class="tm-split"><div class="tm-orgwrap">' + tmTreeHtml(c) + '</div>' + (_team.selected ? '<div class="tm-drawer"><button class="tm-x" onclick="tmCloseDrawer()" title="Close">×</button>' + tmDetailHtml(c) + '</div>' : '') + '</div>'
+    : '<div id="tmTableWrap">' + tmTableHtml(c) + '</div>';
+  content.innerHTML = strip + unNote + bar + body;
+}
+function tmStat(label, value, sub) {
+  return '<div class="stat-card"><div class="stat-label">' + escHtml(label) + '</div><div class="stat-value">' + escHtml(String(value)) + '</div><div class="stat-sub">' + escHtml(sub) + '</div></div>';
+}
+function tmSetView(v) { _team.view = v; tmPaint(); }
+function tmSelect(id) { _team.selected = id; tmPaint(); }
+function tmCloseDrawer() { _team.selected = ''; tmPaint(); }
+function tmToggle(id, ev) { if (ev) ev.stopPropagation(); var k = tmNorm(id); _team.collapsed[k] = !_team.collapsed[k]; tmPaint(); }
+function tmExpandAll(open) { _team.collapsed = {}; if (!open) _team.members.forEach(function(m){ _team.collapsed[tmNorm(m.memberId)] = true; }); tmPaint(); }
+function tmSearchInput(v) {
+  _team.search = v;
+  var w = document.getElementById('tmTableWrap'); if (w) w.innerHTML = tmTableHtml(tmCalc());
+}
+
+function tmTreeHtml(c) {
+  var seen = {};
+  function node(m) {
+    var id = tmNorm(m.memberId); if (seen[id]) return ''; seen[id] = 1;
+    var k = c.calc[id] || {}, kids = c.idx.kids[id] || [], open = !_team.collapsed[id], nD = k.dealers ? k.dealers.length : 0, nF = k.fins ? k.fins.length : 0;
+    return '<li><div class="tm-card' + (_team.selected && tmNorm(_team.selected) === id ? ' sel' : '') + '" data-id="' + escHtml(m.memberId) + '" onclick="tmSelect(this.dataset.id)" title="Click for details">' +
+      '<span class="tm-name">' + escHtml(m.name) + '</span><span class="tm-role">' + escHtml(m.role) + '</span>' +
+      '<div class="tm-stats">' +
+        (kids.length ? '<span title="Everyone below this person">👥 <b>' + k.teamPeople + '</b></span>' : '') +
+        '<span title="Dealers: own' + (kids.length ? ' (whole team)' : '') + '">🏪 <b>' + nD + '</b>' + (kids.length ? ' (' + k.teamDealers + ')' : '') + '</span>' +
+        '<span title="Financiers: own' + (kids.length ? ' (whole team)' : '') + '">🏦 <b>' + nF + '</b>' + (kids.length ? ' (' + k.teamFins + ')' : '') + '</span>' +
+      '</div></div>' +
+      (kids.length ? '<button class="tm-exp" data-id="' + escHtml(m.memberId) + '" onclick="tmToggle(this.dataset.id, event)" title="' + (open ? 'Hide' : 'Show') + ' ' + kids.length + ' direct report' + (kids.length === 1 ? '' : 's') + '">' + (open ? '−' : '+' + kids.length) + '</button>' : '') +
+      (kids.length && open ? '<ul>' + kids.map(node).join('') + '</ul>' : '') + '</li>';
+  }
+  var roots = c.idx.kids[''] || [];
+  if (!roots.length) return '<div class="tm-note">No one on the team yet. Use <b>+ Add Member</b> to add the first person (for example, the head of the team).</div>';
+  return '<ul class="tm-org">' + roots.map(node).join('') + '</ul>';
+}
+
+function tmDetailHtml(c) {
+  var m = tmById(_team.selected); if (!m) return '';
+  var id = tmNorm(m.memberId), k = c.calc[id] || { dealers: [], fins: [] }, boss = m.reportsTo ? tmById(m.reportsTo) : null, kids = c.idx.kids[id] || [];
+  var chip = function(x){ return '<span class="tm-chip link" data-id="' + escHtml(x.memberId) + '" onclick="tmSelect(this.dataset.id)">' + escHtml(x.name) + '</span>'; };
+  var row = function(label, v){ return v ? '<div style="font-size:12.5px;margin:3px 0;"><span style="color:var(--text-muted);">' + label + ':</span> ' + escHtml(v) + '</div>' : ''; };
+  var dl = k.dealers.length ? '<div class="tm-list">' + k.dealers.slice().sort(function(a, b){ return String(a.dealerName).localeCompare(String(b.dealerName)); }).map(function(d) {
+      var role = tmMatches(m, d.vfRM) ? 'VF RM' : 'VF POC';
+      return '<div><span>' + escHtml(d.dealerName) + (d.location ? ' · ' + escHtml(d.location) : '') + '</span><span style="color:var(--text-muted);white-space:nowrap;">' + role + ' · ' + escHtml(d.dealerStatus || '—') + '</span></div>'; }).join('') + '</div>'
+    : '<div style="font-size:12px;color:var(--text-muted);">None matched to this person.</div>';
+  var fl = k.fins.length ? '<div class="tm-list">' + k.fins.slice().sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); }).map(function(f) {
+      return '<div><span>' + escHtml(f.name) + '</span><span style="color:var(--text-muted);white-space:nowrap;">' + (tmMatches(m, f.spoc) ? 'SPOC' : 'Secondary POC') + '</span></div>'; }).join('') + '</div>'
+    : '<div style="font-size:12px;color:var(--text-muted);">None matched to this person.</div>';
+  return '<div class="tm-panel"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;"><div><h4>' + escHtml(m.name) + '</h4>' +
+    '<div style="margin-top:4px;"><span class="tm-role">' + escHtml(m.role) + '</span></div></div>' +
+    '<div style="display:flex;gap:6px;"><button class="btn btn-secondary btn-sm" data-id="' + escHtml(m.memberId) + '" onclick="openTeamMember(this.dataset.id)">Edit</button>' +
+    '<button class="btn btn-danger btn-sm" data-id="' + escHtml(m.memberId) + '" onclick="tmRemove(this.dataset.id)">Remove</button></div></div>' +
+    '<div style="margin-top:10px;">' + row('Email', m.email) + row('Mobile', m.mobile) + row('Also written as', m.aliases) + '</div>' +
+    '<div class="tm-sec">Reports to</div>' + (boss ? chip(boss) : '<span style="font-size:12px;color:var(--text-muted);">Top of the hierarchy</span>') +
+    '<div class="tm-sec">Direct reports (' + kids.length + ')</div>' + (kids.length ? kids.map(chip).join('') : '<span style="font-size:12px;color:var(--text-muted);">None</span>') +
+    (kids.length ? '<div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Whole team: ' + c.calc[id].teamPeople + ' people · ' + c.calc[id].teamDealers + ' dealers · ' + c.calc[id].teamFins + ' financiers</div>' : '') +
+    '<div class="tm-sec">Dealers (' + k.dealers.length + ')</div>' + dl +
+    '<div class="tm-sec">Financiers (' + k.fins.length + ')</div>' + fl + '</div>';
+}
+function tmMatches(m, name) {
+  var k = tmNorm(name); if (!k) return false;
+  return [m.name].concat(String(m.aliases || '').split(',')).some(function(n){ return tmNorm(n) === k; });
+}
+
+function tmTableHtml(c) {
+  var q = tmNorm(_team.search);
+  var list = _team.members.slice().sort(function(a, b){ return a.name.localeCompare(b.name); }).filter(function(m) {
+    return !q || [m.name, m.role, m.email].some(function(x){ return tmNorm(x).indexOf(q) > -1; });
+  });
+  var th = function(t){ return '<th>' + t + '</th>'; };
+  var cell = function(v){ var s = escHtml(v || ''); return '<td style="font-size:12px;color:var(--text-muted);">' + (s || '—') + '</td>'; };
+  var rows = list.map(function(m, i) {
+    var id = tmNorm(m.memberId), k = c.calc[id] || { dealers: [], fins: [] }, boss = m.reportsTo ? tmById(m.reportsTo) : null;
+    return '<tr><td style="text-align:center;font-size:12px;color:var(--text-muted);">' + (i + 1) + '</td>' +
+      '<td style="font-weight:600;font-size:13px;white-space:nowrap;">' + escHtml(m.name) + '</td>' +
+      '<td><span class="tm-role">' + escHtml(m.role) + '</span></td>' + cell(boss ? boss.name : '') + cell(m.email) + cell(m.mobile) +
+      '<td style="font-size:12px;">' + k.dealers.length + (c.calc[id] ? ' <span style="color:var(--text-muted);">(' + c.calc[id].teamDealers + ')</span>' : '') + '</td>' +
+      '<td style="font-size:12px;">' + k.fins.length + (c.calc[id] ? ' <span style="color:var(--text-muted);">(' + c.calc[id].teamFins + ')</span>' : '') + '</td>' +
+      '<td style="white-space:nowrap;"><button class="btn btn-secondary btn-sm" data-id="' + escHtml(m.memberId) + '" onclick="openTeamMember(this.dataset.id)">Edit</button> ' +
+        '<button class="btn btn-danger btn-sm" data-id="' + escHtml(m.memberId) + '" onclick="tmRemove(this.dataset.id)">Remove</button></td></tr>';
+  }).join('');
+  return '<div style="overflow-x:auto;"><table class="dealer-table" style="min-width:900px;"><thead><tr>' +
+    '<th style="width:44px;text-align:center;">S.No</th>' + th('Name') + th('Role') + th('Reports to') + th('Email') + th('Mobile') +
+    th('Dealers <span style="font-weight:400;">(team)</span>') + th('Financiers <span style="font-weight:400;">(team)</span>') + th('Actions') +
+    '</tr></thead><tbody>' + (rows || '<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:18px;">No one matches.</td></tr>') + '</tbody></table></div>';
+}
+
+// ── Add / edit a member ──
+var _tmEditingId = null;
+function tmDescendants(id) {
+  var idx = tmIndex(), out = {};
+  (function walk(x) { (idx.kids[x] || []).forEach(function(k) { var kid = tmNorm(k.memberId); if (!out[kid]) { out[kid] = 1; walk(kid); } }); })(tmNorm(id));
+  return out;
+}
+function openTeamMember(id) {
+  if (!tmSignedIn()) return;
+  var m = id ? tmById(id) : null;
+  _tmEditingId = m ? m.memberId : null;
+  var $ = function(x){ return document.getElementById(x); };
+  $('teamMemberTitle').textContent = m ? 'Edit Team Member' : 'Add Team Member';
+  $('teamMemberSub').textContent = m ? m.name : 'Fields marked * are mandatory';
+  $('tm_name').value = m ? m.name : ''; $('tm_role').value = m ? m.role : '';
+  $('tm_email').value = m ? m.email : ''; $('tm_mobile').value = m ? m.mobile : ''; $('tm_aliases').value = m ? m.aliases : '';
+  var banned = m ? tmDescendants(m.memberId) : {}, selfId = m ? tmNorm(m.memberId) : '';
+  $('tm_reportsTo').innerHTML = '<option value="">— Top of the hierarchy —</option>' + _team.members.filter(function(x) {
+    return tmNorm(x.memberId) !== selfId && !banned[tmNorm(x.memberId)];
+  }).sort(function(a, b){ return a.name.localeCompare(b.name); }).map(function(x) {
+    return '<option value="' + escHtml(x.memberId) + '">' + escHtml(x.name) + ' · ' + escHtml(x.role) + '</option>';
+  }).join('');
+  $('tm_reportsTo').value = m ? (m.reportsTo && tmById(m.reportsTo) ? tmById(m.reportsTo).memberId : '')
+                              : (_team.selected && tmById(_team.selected) ? tmById(_team.selected).memberId : '');
+  $('tm_err').textContent = '';
+  $('tm_saveBtn').textContent = m ? 'Save Changes' : 'Add Member';
+  ['tm_name', 'tm_role'].forEach(function(x){ $(x).style.borderColor = ''; });
+  $('teamMemberOverlay').classList.add('show');
+  setTimeout(function(){ $('tm_name').focus(); }, 50);
+}
+function closeTeamMember() { var o = document.getElementById('teamMemberOverlay'); if (o) o.classList.remove('show'); _tmEditingId = null; }
+
+async function saveTeamMember() {
+  if (_team.busy || !tmSignedIn()) return;
+  var $ = function(x){ return document.getElementById(x); }, v = function(x){ return ($(x).value || '').trim(); };
+  var isNew = _tmEditingId === null;
+  var member = { memberId: _tmEditingId || '', name: v('tm_name'), role: v('tm_role'), reportsTo: v('tm_reportsTo'), email: v('tm_email'), mobile: v('tm_mobile'), aliases: v('tm_aliases') };
+  var fail = function(id, msg) { $('tm_err').textContent = msg; if (id) { $(id).style.borderColor = 'var(--flag)'; $(id).focus(); } toast('⚠ ' + msg); };
+  ['tm_name', 'tm_role'].forEach(function(x){ $(x).style.borderColor = ''; });
+  if (!member.name) return fail('tm_name', 'Full name is required.');
+  if (!member.role) return fail('tm_role', 'Role is required.');
+  if (member.email && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/.test(member.email)) return fail('tm_email', 'Email must be one valid address.');
+  var mob = member.mobile.replace(/[\s\-]/g, '');
+  if (mob && !/^[6-9]\d{9}$/.test(mob)) return fail('tm_mobile', 'Mobile must be 10 digits starting with 6 to 9.');
+  _team.busy = true; $('tm_saveBtn').disabled = true; setSaveStatus('saving');
+  try {
+    var res = await API.post('/api/team_save', { password: _team.auth, member: member });
+    if (!res || !res.ok) { setSaveStatus('error'); fail('', (res && res.error) || 'Could not save.'); return; }
+    _team.members = res.members || _team.members;
+    if (res.memberId && tmById(res.memberId)) _team.selected = tmById(res.memberId).memberId;
+    setSaveStatus('saved'); closeTeamMember(); tmPaint();
+    toast(isNew ? '✅ ' + member.name + ' added to the team' : '✅ Team member updated');
+  } catch (e) { setSaveStatus('error'); fail('', 'Could not save. Check your connection and try again.'); }
+  finally { _team.busy = false; $('tm_saveBtn').disabled = false; }
+}
+
+function tmRemove(id) {
+  var m = tmById(id); if (!m || !tmSignedIn()) return;
+  openDPConfirm('Remove ' + m.name + ' from the team?', async function() {
+    setSaveStatus('saving');
+    try {
+      var res = await API.post('/api/team_delete', { password: _team.auth, memberId: m.memberId });
+      if (!res || !res.ok) { setSaveStatus('error'); toast('⚠ ' + ((res && res.error) || 'Could not remove.')); return; }
+      _team.members = res.members || _team.members; setSaveStatus('saved'); tmPaint(); toast(m.name + ' removed from the team.');
+    } catch (e) { setSaveStatus('error'); toast('⚠ Could not remove. Check your connection and try again.'); }
+  }, 'Remove', 'btn-danger');
 }
 
 </script>
