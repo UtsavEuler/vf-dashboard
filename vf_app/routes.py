@@ -691,6 +691,19 @@ def create_app(config=None, adapter=None):
             _structured_log("/api/team_names", "read", "team_members", "error", started)
             raise
 
+    @app.route("/api/team_directory", methods=["GET"])
+    def team_directory():
+        """The whole Team tab, read-only, for any dashboard user: members, roles, reporting lines,
+        email and mobile. Changing anything (team_save / team_delete) still needs the admin password."""
+        started = time.monotonic()
+        try:
+            rows = _adapter().read("team_members")
+            _structured_log("/api/team_directory", "read", "team_members", "ok", started)
+            return jsonify({"ok": True, "members": _t_members(rows)})
+        except Exception:
+            _structured_log("/api/team_directory", "read", "team_members", "error", started)
+            raise
+
     @app.route("/api/team_signin", methods=["POST"])
     def team_signin():
         started = time.monotonic()
