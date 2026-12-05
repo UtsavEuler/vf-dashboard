@@ -1773,7 +1773,7 @@
   <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
     <div>
       <div class="page-title">👥 Team</div>
-      <div class="page-sub" id="teamSub">Team hierarchy and the dealers and financiers each person looks after. Admin only.</div>
+      <div class="page-sub" id="teamSub">Team hierarchy and the dealers and financiers each person looks after.</div>
     </div>
     <div id="teamHeaderActions" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
   </div>
@@ -1792,6 +1792,22 @@
   </div>
   <div id="snapshotContent"></div>
 </div>
+</div>
+
+<!-- Team: admin sign-in -->
+<div class="modal-overlay" id="teamSignInOverlay">
+  <div class="modal" style="width:420px;max-width:94vw;">
+    <div class="modal-header">
+      <div><div class="modal-title">Admin sign-in</div><div class="modal-sub">Needed only to change the Team structure. Everyone can view it.</div></div>
+      <button class="modal-close" onclick="closeTeamSignIn()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Username</label><input type="text" class="form-select" id="tmSignUser" value="admin" readonly style="opacity:0.75;cursor:not-allowed;"></div>
+      <div class="form-group" style="margin-bottom:0;"><label class="form-label">Password</label><input type="password" class="form-select" id="tmSignPass" autocomplete="off" onkeydown="tmEnter(event, tmSignIn)"></div>
+      <div class="tm-err" id="tmGateErr"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeTeamSignIn()">Cancel</button><button class="btn btn-primary" id="tmSignBtn" onclick="tmSignIn()">Sign in</button></div>
+  </div>
 </div>
 
 <!-- Team: add / edit member -->
@@ -1955,7 +1971,7 @@
 
 <!-- DP/IRR Model Modal -->
 <div class="modal-overlay" id="dpModelModalOverlay" style="display:none;">
-  <div class="modal" style="max-width:420px;">
+  <div class="modal" style="width:420px;max-width:94vw;">
     <div class="modal-header"><div class="modal-title" id="dpModelModalTitle">Add Model</div><button class="modal-close" onclick="closeDPModelModal()">✕</button></div>
     <div class="modal-body">
       <input type="hidden" id="dpModelProduct">
@@ -1974,7 +1990,7 @@
 
 <!-- DP/IRR Variant Modal -->
 <div class="modal-overlay" id="dpVariantModalOverlay" style="display:none;">
-  <div class="modal" style="max-width:420px;">
+  <div class="modal" style="width:420px;max-width:94vw;">
     <div class="modal-header"><div class="modal-title" id="dpVariantModalTitle">Add Variant</div><button class="modal-close" onclick="closeDPVariantModal()">✕</button></div>
     <div class="modal-body">
       <input type="hidden" id="dpVariantProduct">
@@ -11933,37 +11949,47 @@ function renderSnapshots() {
 
 
 // ══════════════════════════════════════════════════════════════
-// TEAM VIEW — one user, "admin", and a password (kept hashed in the Team_Admin sheet tab). Only the admin opens this tab and
-// changes it; the people shown here are just records (name, role, who they report to) and never sign in. Everything is
-// checked on the server: no team data is fetched before a correct password, and the password is kept in memory only
-// (never in browser storage), so a page reload signs the admin out.
+// TEAM VIEW — anyone can view it (read-only). One user, "admin", with a password (kept hashed in the Team_Admin sheet tab)
+// can change it; the people shown here are just records (name, role, who they report to) and never sign in. Changes are
+// checked on the server with the password on every request, and the password is kept in memory only (never in browser
+// storage), so a page reload signs the admin out.
 // ══════════════════════════════════════════════════════════════
-var _team = { auth: null, members: [], view: 'chart', selected: '', collapsed: {}, search: '', error: '', busy: false };
+var _team = { auth: null, members: [], loaded: false, loadError: '', view: 'chart', selected: '', collapsed: {}, search: '', error: '', busy: false };
 var TEAM_ROLE_SUGGESTIONS = ['Head of VF', 'Senior Manager', 'Manager', 'Assistant Manager', 'Executive', 'Analyst'];
 
 function tmNorm(v) { return String(v == null ? '' : v).trim().toLowerCase(); }
 function tmSignedIn() { return _team.auth !== null; }
 function tmById(id) { var k = tmNorm(id); return _team.members.filter(function(m){ return tmNorm(m.memberId) === k; })[0] || null; }
 
-function renderTeam() { tmPaint(); }
+function renderTeam() { tmPaint(); tmLoad(); }
+
+// The directory is open to everyone (no password); only changes need the admin.
+async function tmLoad() {
+  try {
+    var res = await API.get('/api/team_directory');
+    if (res && res.ok) { _team.members = res.members || []; _team.loaded = true; _team.loadError = ''; }
+    else { _team.loadError = (res && res.error) || 'Could not load the team.'; }
+  } catch (e) { _team.loadError = 'Could not load the team. Check your connection and try again.'; }
+  tmPaint();
+}
 
 function tmSignOut() {
-  _team.auth = null; _team.members = []; _team.selected = ''; _team.search = ''; _team.error = '';
+  _team.auth = null; _team.error = '';
   closeTeamMember();
   tmPaint();
+  toast('Signed out. The Team tab is now read-only.');
 }
 
 function tmEnter(e, fn) { if (e && e.key === 'Enter') fn(); }
 
-// ── Sign-in ──
-function tmGateHtml() {
-  return '<div class="tm-gate"><h3>🔒 Team sign-in</h3>' +
-    '<p>This view is private. Enter the admin password to open it.</p>' +
-    '<div class="form-group" style="margin:0 0 10px;"><label class="form-label">Username</label><input type="text" class="form-select" id="tmSignUser" value="admin" readonly style="opacity:0.75;cursor:not-allowed;"></div>' +
-    '<div class="form-group" style="margin:0;"><label class="form-label">Password</label><input type="password" class="form-select" id="tmSignPass" autocomplete="off" onkeydown="tmEnter(event, tmSignIn)"></div>' +
-    '<div class="tm-err" id="tmGateErr">' + escHtml(_team.error || '') + '</div>' +
-    '<button class="btn btn-primary" id="tmSignBtn" style="margin-top:6px;" onclick="tmSignIn()">Sign in</button></div>';
+// ── Admin sign-in (a pop-up; only needed to make changes) ──
+function openTeamSignIn() {
+  var pw = document.getElementById('tmSignPass'); if (pw) pw.value = '';
+  tmGateError('');
+  document.getElementById('teamSignInOverlay').classList.add('show');
+  setTimeout(function(){ if (pw) pw.focus(); }, 30);
 }
+function closeTeamSignIn() { var o = document.getElementById('teamSignInOverlay'); if (o) o.classList.remove('show'); }
 
 function tmGateError(msg) {
   _team.error = msg || '';
@@ -11978,9 +12004,9 @@ async function tmSignIn() {
   try {
     var res = await API.post('/api/team_signin', { username: 'admin', password: pass });
     if (!res || !res.ok) { tmGateError((res && res.error) || 'Sign-in failed.'); return; }
-    _team.auth = pass; _team.members = res.members || []; _team.error = ''; _team.view = 'chart';
-    _team.selected = '';
-    tmPaint();
+    _team.auth = pass; _team.members = res.members || []; _team.loaded = true; _team.error = '';
+    var pw = document.getElementById('tmSignPass'); if (pw) pw.value = '';
+    closeTeamSignIn(); tmPaint(); toast('✅ Signed in as admin. You can now edit the Team.');
   } catch (e) { tmGateError('Could not sign in. Check your connection and try again.'); }
   finally { _team.busy = false; }
 }
@@ -12052,17 +12078,17 @@ function tmPaint() {
     _team.members.forEach(function(m){ if (m.role && roles.indexOf(m.role) === -1) roles.push(m.role); });
     dl.innerHTML = roles.map(function(r){ return '<option value="' + escHtml(r) + '"></option>'; }).join('');
   }
-  if (!tmSignedIn()) {
-    if (actions) actions.innerHTML = '';
-    if (sub) sub.textContent = 'Team hierarchy and the dealers and financiers each person looks after. Admin only.';
-    content.innerHTML = tmGateHtml();
-    setTimeout(function(){ var p = document.getElementById('tmSignPass'); if (p && currentPage === 'team') p.focus(); }, 30);
+  var admin = tmSignedIn();
+  if (sub) sub.textContent = admin ? 'Signed in as admin · you can add, edit and remove members' : 'Read-only view. Admin sign-in is needed to make changes.';
+  if (actions) actions.innerHTML = admin
+    ? '<button class="btn btn-primary btn-sm" onclick="openTeamMember()">+ Add Member</button><button class="btn btn-secondary btn-sm" onclick="tmSignOut()">Sign out</button>'
+    : '<button class="btn btn-secondary btn-sm" onclick="openTeamSignIn()">🔑 Admin sign-in</button>';
+  if (!_team.loaded) {
+    content.innerHTML = _team.loadError
+      ? '<div class="tm-note">' + escHtml(_team.loadError) + ' <button class="btn btn-secondary btn-sm" onclick="tmLoad()">Retry</button></div>'
+      : '<div class="tm-note">Loading the team…</div>';
     return;
   }
-  if (sub) sub.textContent = 'Signed in as admin';
-  if (actions) actions.innerHTML =
-    '<button class="btn btn-primary btn-sm" onclick="openTeamMember()">+ Add Member</button>' +
-    '<button class="btn btn-secondary btn-sm" onclick="tmSignOut()">Sign out</button>';
   var c = tmCalc();
   if (_team.selected && !tmById(_team.selected)) _team.selected = '';
   var unNote = '';
@@ -12071,7 +12097,7 @@ function tmPaint() {
       (c.unmatched.length === 1 ? 'is' : 'are') + ' not matched to anyone on the team</b> <span style="text-decoration:underline;">' + (_team.noteOpen ? 'hide' : 'show') + '</span></summary>' +
       c.unmatched.slice(0, 12).map(function(u){ var n = Object.keys(u.d).length, f = Object.keys(u.f).length;
         return escHtml(u.name) + ' (' + (n ? n + ' dealer' + (n === 1 ? '' : 's') : '') + (n && f ? ', ' : '') + (f ? f + ' financier' + (f === 1 ? '' : 's') : '') + ')'; }).join(' · ') +
-      (c.unmatched.length > 12 ? ' · …' : '') + '<br>Add them as members, or put the spelling used in the sheets into a member’s "Also written as" field.</details>';
+      (c.unmatched.length > 12 ? ' · …' : '') + (admin ? '<br>Add them as members, or put the spelling used in the sheets into a member’s "Also written as" field.' : '') + '</details>';
   }
   var strip = '<div class="tm-strip">' +
     '<span class="tm-pill">Members<b>' + _team.members.length + '</b>· ' + c.levels + ' level' + (c.levels === 1 ? '' : 's') + '</span>' +
@@ -12080,7 +12106,7 @@ function tmPaint() {
   var bar = '<div class="tm-bar"><div class="tm-seg"><button class="' + (_team.view === 'chart' ? 'on' : '') + '" onclick="tmSetView(\'chart\')">Hierarchy</button>' +
     '<button class="' + (_team.view === 'table' ? 'on' : '') + '" onclick="tmSetView(\'table\')">Directory</button></div>' +
     (_team.view === 'chart' ? '<button class="btn btn-secondary btn-sm" onclick="tmExpandAll(true)">Expand all</button><button class="btn btn-secondary btn-sm" onclick="tmExpandAll(false)">Collapse all</button><span class="tm-fitnote" id="tmFitNote"></span>' :
-      '<input type="text" class="search-box" id="tmSearch" placeholder="Search name, role, email…" value="' + escHtml(_team.search) + '" oninput="tmSearchInput(this.value)" style="max-width:260px;">') + strip + '</div>';
+      '<input type="text" class="search-box" id="tmSearch" placeholder="Search name, role, email…" value="' + escHtml(_team.search) + '" oninput="tmSearchInput(this.value)" style="max-width:260px;"><button class="btn btn-secondary btn-sm" onclick="tmExportDirectory()">⬇ Export Excel</button>') + strip + '</div>';
   var body = _team.view === 'chart'
     ? '<div class="tm-split"><div class="tm-orgwrap">' + tmTreeHtml(c) + '</div>' + (_team.selected ? '<div class="tm-drawer"><button class="tm-x" onclick="tmCloseDrawer()" title="Close">×</button>' + tmDetailHtml(c) + '</div>' : '') + '</div>'
     : '<div id="tmTableWrap">' + tmTableHtml(c) + '</div>';
@@ -12134,7 +12160,7 @@ function tmTreeHtml(c) {
       (kids.length && open ? '<ul' + (kids.every(function(x){ return !(c.idx.kids[tmNorm(x.memberId)] || []).length; }) ? ' class="tm-hang"' : '') + '>' + kids.map(node).join('') + '</ul>' : '') + '</li>';
   }
   var roots = c.idx.kids[''] || [];
-  if (!roots.length) return '<div class="tm-note">No one on the team yet. Use <b>+ Add Member</b> to add the first person (for example, the head of the team).</div>';
+  if (!roots.length) return '<div class="tm-note">No one on the team yet.' + (tmSignedIn() ? ' Use <b>+ Add Member</b> to add the first person (for example, the head of the team).' : ' The admin can add members after signing in.') + '</div>';
   return '<ul class="tm-org">' + roots.map(node).join('') + '</ul>';
 }
 
@@ -12152,8 +12178,8 @@ function tmDetailHtml(c) {
     : '<div style="font-size:12px;color:var(--text-muted);">None matched to this person.</div>';
   return '<div class="tm-panel"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;"><div><h4>' + escHtml(m.name) + '</h4>' +
     '<div style="margin-top:4px;"><span class="tm-role">' + escHtml(m.role) + '</span></div></div>' +
-    '<div style="display:flex;gap:6px;"><button class="btn btn-secondary btn-sm" data-id="' + escHtml(m.memberId) + '" onclick="openTeamMember(this.dataset.id)">Edit</button>' +
-    '<button class="btn btn-danger btn-sm" data-id="' + escHtml(m.memberId) + '" onclick="tmRemove(this.dataset.id)">Remove</button></div></div>' +
+    (tmSignedIn() ? '<div style="display:flex;gap:6px;"><button class="btn btn-secondary btn-sm" data-id="' + escHtml(m.memberId) + '" onclick="openTeamMember(this.dataset.id)">Edit</button>' +
+    '<button class="btn btn-danger btn-sm" data-id="' + escHtml(m.memberId) + '" onclick="tmRemove(this.dataset.id)">Remove</button></div>' : '') + '</div>' +
     '<div style="margin-top:10px;">' + row('Email', m.email) + row('Mobile', m.mobile) + row('Also written as', m.aliases) + '</div>' +
     '<div class="tm-sec">Reports to</div>' + (boss ? chip(boss) : '<span style="font-size:12px;color:var(--text-muted);">Top of the hierarchy</span>') +
     '<div class="tm-sec">Direct reports (' + kids.length + ')</div>' + (kids.length ? kids.map(chip).join('') : '<span style="font-size:12px;color:var(--text-muted);">None</span>') +
@@ -12166,11 +12192,27 @@ function tmMatches(m, name) {
   return [m.name].concat(String(m.aliases || '').split(',')).some(function(n){ return tmNorm(n) === k; });
 }
 
-function tmTableHtml(c) {
+function tmDirectoryList() {
   var q = tmNorm(_team.search);
-  var list = _team.members.slice().sort(function(a, b){ return a.name.localeCompare(b.name); }).filter(function(m) {
+  return _team.members.slice().sort(function(a, b){ return a.name.localeCompare(b.name); }).filter(function(m) {
     return !q || [m.name, m.role, m.email].some(function(x){ return tmNorm(x).indexOf(q) > -1; });
   });
+}
+// Excel of exactly what the Directory list shows (it follows the search box), with the same numbers.
+function tmExportDirectory() {
+  var c = tmCalc(), list = tmDirectoryList();
+  if (!list.length) { toast('Nothing to export.'); return; }
+  var rows = [['S.No', 'Name', 'Role', 'Reports to', 'Email', 'Mobile', 'Also written as', 'Direct reports', 'Dealers (own)', 'Dealers (team)', 'Financiers (own)', 'Financiers (team)']];
+  list.forEach(function(m, i) {
+    var id = tmNorm(m.memberId), k = c.calc[id] || { dealers: [], fins: [] }, boss = m.reportsTo ? tmById(m.reportsTo) : null;
+    rows.push([i + 1, m.name, m.role, boss ? boss.name : '', m.email || '', m.mobile || '', m.aliases || '', (c.idx.kids[id] || []).length,
+      k.dealers.length, c.calc[id] ? c.calc[id].teamDealers : k.dealers.length, k.fins.length, c.calc[id] ? c.calc[id].teamFins : k.fins.length]);
+  });
+  xlsxDownload(rows, 'Team Directory', 'Euler_VF_Team_Directory_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+}
+
+function tmTableHtml(c) {
+  var list = tmDirectoryList();
   var th = function(t){ return '<th>' + t + '</th>'; };
   var cell = function(v){ var s = escHtml(v || ''); return '<td style="font-size:12px;color:var(--text-muted);">' + (s || '—') + '</td>'; };
   var rows = list.map(function(m, i) {
@@ -12180,13 +12222,13 @@ function tmTableHtml(c) {
       '<td><span class="tm-role">' + escHtml(m.role) + '</span></td>' + cell(boss ? boss.name : '') + cell(m.email) + cell(m.mobile) +
       '<td style="font-size:12px;">' + k.dealers.length + (c.calc[id] ? ' <span style="color:var(--text-muted);">(' + c.calc[id].teamDealers + ')</span>' : '') + '</td>' +
       '<td style="font-size:12px;">' + k.fins.length + (c.calc[id] ? ' <span style="color:var(--text-muted);">(' + c.calc[id].teamFins + ')</span>' : '') + '</td>' +
-      '<td style="white-space:nowrap;"><button class="btn btn-secondary btn-sm" data-id="' + escHtml(m.memberId) + '" onclick="openTeamMember(this.dataset.id)">Edit</button> ' +
-        '<button class="btn btn-danger btn-sm" data-id="' + escHtml(m.memberId) + '" onclick="tmRemove(this.dataset.id)">Remove</button></td></tr>';
+      (tmSignedIn() ? '<td style="white-space:nowrap;"><button class="btn btn-secondary btn-sm" data-id="' + escHtml(m.memberId) + '" onclick="openTeamMember(this.dataset.id)">Edit</button> ' +
+        '<button class="btn btn-danger btn-sm" data-id="' + escHtml(m.memberId) + '" onclick="tmRemove(this.dataset.id)">Remove</button></td>' : '') + '</tr>';
   }).join('');
   return '<div style="overflow-x:auto;"><table class="dealer-table" style="min-width:900px;"><thead><tr>' +
     '<th style="width:44px;text-align:center;">S.No</th>' + th('Name') + th('Role') + th('Reports to') + th('Email') + th('Mobile') +
-    th('Dealers <span style="font-weight:400;">(team)</span>') + th('Financiers <span style="font-weight:400;">(team)</span>') + th('Actions') +
-    '</tr></thead><tbody>' + (rows || '<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:18px;">No one matches.</td></tr>') + '</tbody></table></div>';
+    th('Dealers <span style="font-weight:400;">(team)</span>') + th('Financiers <span style="font-weight:400;">(team)</span>') + (tmSignedIn() ? th('Actions') : '') +
+    '</tr></thead><tbody>' + (rows || '<tr><td colspan="' + (tmSignedIn() ? 9 : 8) + '" style="text-align:center;color:var(--text-muted);padding:18px;">No one matches.</td></tr>') + '</tbody></table></div>';
 }
 
 // ── Add / edit a member ──
