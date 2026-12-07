@@ -585,6 +585,35 @@
   .tm-gate p { margin: 0 0 16px; font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
   .tm-err { color: var(--flag); font-size: 12px; min-height: 16px; margin-top: 8px; }
   #pageTeam .page-header { margin-bottom: 10px; }
+  /* Dealer Master: Team view */
+  .tv-kpis { margin-bottom: 14px; }
+  .tv-kpis .stat-value.tv-bad { color: var(--health-red-text); } .tv-kpis .stat-value.tv-good { color: var(--health-green-text); }
+  .tv-depth { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: -4px 0 12px; font-size: 12px; color: var(--text-muted); }
+  .tv-hint { font-size: 12px; color: var(--text-muted); }
+  .tv-gap { background: var(--surface); border: 1px solid var(--health-red-border); border-radius: var(--radius); margin-bottom: 14px; overflow: hidden; }
+  .tv-gap-h { display: flex; gap: 12px; align-items: center; padding: 10px 14px; cursor: pointer; font-size: 13px; flex-wrap: wrap; }
+  .tv-gap-h span { color: var(--text-muted); font-size: 12px; } .tv-gap-h .tv-link { margin-left: auto; text-decoration: underline; }
+  .tv-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+  .tv-table { width: 100%; min-width: 980px; border: 0; }
+  .tv-table th.tv-n, .tv-table td.tv-n { text-align: right; width: 66px; font-variant-numeric: tabular-nums; }
+  .tv-table td.na { color: var(--text-hint); }
+  .tv-table td { font-size: 13px; padding-top: 7px; padding-bottom: 7px; }
+  .tv-table td:first-child { white-space: nowrap; }
+  .tv-row { cursor: pointer; } .tv-row:hover td { background: var(--surface2); } .tv-leaf { cursor: default; } .tv-leaf:hover td { background: transparent; }
+  .tv-l0 td { background: var(--surface2); font-weight: 600; border-top: 1px solid var(--border); }
+  .tv-l0:hover td { background: var(--surface3, var(--surface2)); }
+  .tv-caret { display: inline-block; width: 16px; color: var(--text-muted); font-size: 11px; }
+  .tv-tag { display: inline-block; font-size: 9px; font-weight: 700; letter-spacing: .06em; padding: 2px 6px; border-radius: 4px; margin-right: 8px; border: 1px solid var(--border-light); color: var(--text-muted); min-width: 34px; text-align: center; }
+  .tv-tag.t-rm { color: var(--accent); border-color: var(--accent); } .tv-tag.t-poc { color: var(--cat-b); } .tv-tag.t-zone { color: var(--cat-a); }
+  .tv-tag.t-state { color: var(--cat-c); } .tv-tag.t-loc { color: var(--text-muted); } .tv-tag.t-dealer { opacity: .7; }
+  .tv-name { font-weight: inherit; } .tv-name.tv-unas { color: var(--flag); font-style: italic; }
+  .tv-ctx { margin-left: 10px; font-size: 11px; color: var(--text-muted); font-weight: 400; }
+  .tv-leaf .tv-name { font-weight: 400; }
+  .tv-b { display: inline-block; margin-left: 8px; font-size: 10px; font-weight: 600; padding: 1px 7px; border-radius: 100px; border: 1px solid var(--border); }
+  .tv-b.hi { color: var(--cat-c); border-color: var(--cat-c); } .tv-b.lo { color: var(--accent); border-color: var(--accent); } .tv-b.bad { color: var(--health-red-text); border-color: var(--health-red-border); background: var(--health-red-bg); }
+  .tv-share { width: 190px; min-width: 190px; white-space: nowrap; } .tv-table th { white-space: nowrap; } .tv-share span { font-size: 11px; color: var(--text-muted); margin-left: 8px; font-variant-numeric: tabular-nums; }
+  .tv-bar { display: inline-block; vertical-align: middle; width: 80px; height: 6px; border-radius: 100px; background: var(--surface2); border: 1px solid var(--border); overflow: hidden; }
+  .tv-bar i { display: block; height: 100%; background: var(--accent); }
   /* Financier-wise view on the Dealer Dashboard */
   .fv-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
   .fv-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
@@ -1082,6 +1111,13 @@
     <div class="page-title">Dealer Master List</div>
     <div class="page-sub">Master list of all Euler Motors dealers across PAN India.</div>
   </div>
+  <div class="fv-top">
+    <div class="view-toggle">
+      <button class="toggle-btn active" id="btnDmList" onclick="setDmView('list')">Dealer list</button>
+      <button class="toggle-btn" id="btnDmTeam" onclick="setDmView('team')">Team view</button>
+    </div>
+  </div>
+  <div id="dmListView">
   <div class="summary-bar" id="dealerMasterSummary"></div>
   <!-- Toolbar -->
   <div class="toolbar" style="margin-bottom:8px;">
@@ -1132,6 +1168,8 @@
     <button class="btn btn-secondary btn-sm" onclick="exportDealerMaster()">⬇ Export Excel</button>
   </div>
   <div id="dealerMasterTable"></div>
+  </div>
+  <div id="dmTeamView" style="display:none;"></div>
 </div>
 </div>
 
@@ -2961,7 +2999,7 @@ function addRetailingDealer(name, loc) { addDealer(name, loc); showRetailingNotA
 // financier and at least one product is enabled (or the chosen product, when a product is picked). Dealers whose Dealer Master
 // status is Closed are left out.
 var _dealerView = 'dealer';
-var _fv = { search: '', products: [], states: [], sort: 'live', open: {}, menu: '' };
+var _fv = { search: '', products: [], states: [], rms: [], sort: 'live', open: {}, menu: '' };
 function setDealerView(v) {
   _dealerView = v;
   document.getElementById('btnDealerView').classList.toggle('active', v === 'dealer');
@@ -2994,6 +3032,7 @@ function fvData() {
   var q = _fv.search.trim().toLowerCase();
   var scope = dealers.filter(function(d){
     if (_fv.states.length && _fv.states.indexOf(d.state) === -1) return false;
+    if (_fv.rms.length && _fv.rms.indexOf(String(d.rm || '').trim() || FV_NO_RM) === -1) return false;
     return true;
   });
   var names = state.financiers.slice();
@@ -3023,6 +3062,7 @@ function fvData() {
   return { rows: rows, scope: scope, all: dealers, noZone: scope.filter(function(d){ return !fvRegionOf(d); }).length };
 }
 var FV_REGIONS = ['North', 'East', 'West', 'South'];
+var FV_NO_RM = '__no_rm__';
 function fvRegionOf(d) {
   var z = String(d.zone || '').trim().toLowerCase();
   for (var i = 0; i < FV_REGIONS.length; i++) if (z === FV_REGIONS[i].toLowerCase()) return FV_REGIONS[i];
@@ -3056,11 +3096,15 @@ function renderFinView() {
   var focus = document.activeElement && document.activeElement.id === 'fvSearch';
   var D = fvData(), rows = D.rows;
   var states = Array.from(new Set(D.all.map(function(d){ return d.state; }).filter(Boolean))).sort();
+  var rmList = Array.from(new Set(D.all.map(function(d){ return String(d.rm || '').trim(); }).filter(Boolean))).sort(function(a, b){ return a.localeCompare(b); });
+  var rmItems = rmList.map(function(x){ return { v: x, t: x }; });
+  if (D.all.some(function(d){ return !String(d.rm || '').trim(); })) rmItems.push({ v: FV_NO_RM, t: '(No VF RM assigned)' });
   var totalLinks = rows.reduce(function(n, r){ return n + r.live.length; }, 0);
   var bar = '<div class="fv-bar">' +
     '<input type="text" class="search-box" id="fvSearch" placeholder="Search financier…" value="' + escHtml(_fv.search) + '" oninput="fvSet(\'search\', this.value)" style="width:190px;">' +
     fvMenuHtml('products', 'products', 'All products', PRODUCTS.map(function(p){ return { v: p.key, t: p.label }; })) +
     fvMenuHtml('states', 'states', 'All states', states.map(function(x){ return { v: x, t: x }; })) +
+    fvMenuHtml('rms', 'VF RMs', 'All VF RMs', rmItems) +
     '<select class="filter-select" onchange="fvSet(\'sort\', this.value)"><option value="live"' + (_fv.sort === 'live' ? ' selected' : '') + '>Most live dealers first</option><option value="least"' + (_fv.sort === 'least' ? ' selected' : '') + '>Fewest live dealers first</option><option value="name"' + (_fv.sort === 'name' ? ' selected' : '') + '>Name A–Z</option></select>' +
     '<button class="btn btn-secondary btn-sm" onclick="fvExpandAll(true)">Expand all</button><button class="btn btn-secondary btn-sm" onclick="fvExpandAll(false)">Collapse all</button>' +
     '<button class="btn btn-secondary btn-sm" onclick="exportFinView()">⬇ Export Excel</button>' +
@@ -3094,7 +3138,7 @@ function renderFinView() {
 }
 function exportFinView() {
   var D = fvData();
-  var scopeNote = (_fv.products.length ? 'Live on any of: ' + PRODUCTS.filter(function(p){ return _fv.products.indexOf(p.key) !== -1; }).map(function(p){ return p.label; }).join(', ') : 'Any product') + (_fv.states.length ? ' · States: ' + _fv.states.join(', ') : ' · All states');
+  var scopeNote = (_fv.products.length ? 'Live on any of: ' + PRODUCTS.filter(function(p){ return _fv.products.indexOf(p.key) !== -1; }).map(function(p){ return p.label; }).join(', ') : 'Any product') + (_fv.states.length ? ' · States: ' + _fv.states.join(', ') : ' · All states') + (_fv.rms.length ? ' · VF RMs: ' + _fv.rms.map(function(x){ return x === FV_NO_RM ? '(No VF RM assigned)' : x; }).join(', ') : ' · All VF RMs');
   var sum = [['Financier', 'Category', 'Status', 'Live dealers', 'Not live dealers', 'Dealers in scope', '% live'].concat(FV_REGIONS.map(function(n){ return n + ' % live'; }), FV_REGIONS.map(function(n){ return n + ' live / total'; }))];
   var det = [['Financier', 'Dealer', 'Location', 'State', 'Zone', 'VF RM', 'Dealer status', 'Live with financier?', 'Products live', 'Reason if not live']];
   D.rows.forEach(function(r){
@@ -4656,6 +4700,7 @@ function clearDealerMasterFilters() {
 }
 
 function renderDealerMaster(skipDropdowns) {
+  if (_dmView === 'team') { renderDmTeam(); return; }
   const list = getDealerMasterList();
 
   // Populate DODO/COCO type filter once
@@ -11949,6 +11994,240 @@ function renderSnapshots() {
 
 
 // ══════════════════════════════════════════════════════════════
+// ── DEALER MASTER: TEAM VIEW ────────────────────────────────
+// A coverage view for the Head of Department: who looks after how many dealers. Drill down from each VF RM to the VF POCs
+// under them, then states, locations and dealers ("By VF RM"), or start from the geography instead ("By geography": zone,
+// state, location, dealer, with the RMs and POCs covering each). Scope defaults to Retailing dealers; change it with the filters.
+var _dmView = 'list';
+var _tv = { lens: 'rm', depth: 1, open: {}, status: ['Retailing'], zones: [], types: [], search: '', menu: '', gapOpen: false };
+var TV_NONE = 'Unassigned';
+var TV_LENSES = {
+  rm:  { label: 'By VF RM',        levels: ['rm', 'poc', 'state', 'loc'], names: ['VF RMs', 'VF POCs', 'States', 'Locations', 'Dealers'] },
+  geo: { label: 'By geography',    levels: ['zone', 'state', 'loc'],      names: ['Zones', 'States', 'Locations', 'Dealers'] }
+};
+var TV_TAG = { rm: 'RM', poc: 'POC', zone: 'ZONE', state: 'STATE', loc: 'LOC' };
+
+function tvNorm(x) { return String(x == null ? '' : x).trim().replace(/\s+/g, ' '); }
+function tvKey(x) { return tvNorm(x).toLowerCase(); }
+function tvDealerLabel(d) { return d.dealerName === 'COCO' ? 'COCO - ' + (d.location || '') : d.dealerName; }
+
+function setDmView(v) {
+  _dmView = v;
+  document.getElementById('btnDmList').classList.toggle('active', v === 'list');
+  document.getElementById('btnDmTeam').classList.toggle('active', v === 'team');
+  document.getElementById('dmListView').style.display = v === 'list' ? '' : 'none';
+  document.getElementById('dmTeamView').style.display = v === 'team' ? '' : 'none';
+  if (v === 'team') renderDmTeam(); else renderDealerMaster();
+}
+
+// scope: status / zone / type / search; rows get tidy, case-insensitive names (the most common spelling is shown)
+function tvRows() {
+  var list = getDealerMasterList(), q = tvKey(_tv.search);
+  var rows = [];
+  list.forEach(function(d, i) {
+    var st = tvNorm(d.dealerStatus);
+    if (_tv.status.length && _tv.status.indexOf(st) === -1) return;
+    if (_tv.zones.length && _tv.zones.indexOf(tvNorm(d.zone)) === -1) return;
+    if (_tv.types.length && _tv.types.indexOf(tvNorm(d.dodoCocoType)) === -1) return;
+    var r = { d: d, idx: i, rm: tvNorm(d.vfRM), poc: tvNorm(d.vfPocName), zone: tvNorm(d.zone) || '(No zone)', state: tvNorm(d.state) || '(No state)',
+              loc: tvNorm(d.location) || '(No location)', type: tvNorm(d.dodoCocoType), status: st };
+    if (q && [tvDealerLabel(d), r.rm, r.poc, r.state, r.loc, r.zone].every(function(x){ return tvKey(x).indexOf(q) === -1; })) return;
+    rows.push(r);
+  });
+  ['rm', 'poc', 'zone', 'state', 'loc'].forEach(function(f) {
+    var seen = {};
+    rows.forEach(function(r) { var k = tvKey(r[f]); if (!k) return; (seen[k] = seen[k] || {})[r[f]] = (seen[k][r[f]] || 0) + 1; });
+    var best = {};
+    Object.keys(seen).forEach(function(k) { best[k] = Object.keys(seen[k]).sort(function(a, b){ return seen[k][b] - seen[k][a] || a.localeCompare(b); })[0]; });
+    rows.forEach(function(r) { var k = tvKey(r[f]); r[f + 'K'] = k || '~none'; if (k) r[f] = best[k]; else r[f] = (f === 'rm' || f === 'poc') ? TV_NONE : r[f]; });
+  });
+  return rows;
+}
+
+function tvStats(rows) {
+  var s = { n: rows.length, st: {}, loc: {}, rm: {}, poc: {}, dodo: 0, coco: 0, noRm: 0, noPoc: 0 };
+  rows.forEach(function(r) {
+    s.st[r.stateK] = 1; s.loc[r.stateK + '|' + r.locK] = 1;
+    if (r.rmK !== '~none') s.rm[r.rmK] = 1; else s.noRm++;
+    if (r.pocK !== '~none') s.poc[r.pocK] = 1; else s.noPoc++;
+    if (r.type.toUpperCase() === 'DODO') s.dodo++; else if (r.type.toUpperCase() === 'COCO') s.coco++;
+  });
+  s.states = Object.keys(s.st).length; s.locs = Object.keys(s.loc).length; s.rms = Object.keys(s.rm).length; s.pocs = Object.keys(s.poc).length;
+  return s;
+}
+
+function tvBuild(rows, levels, li, path) {
+  if (li >= levels.length) return [];
+  var f = levels[li], groups = {}, order = [];
+  rows.forEach(function(r) { var k = r[f + 'K']; if (!groups[k]) { groups[k] = { key: k, label: r[f], rows: [] }; order.push(k); } groups[k].rows.push(r); });
+  var nodes = order.map(function(k) {
+    var g = groups[k]; g.level = li; g.field = f; g.path = path + '›' + f + ':' + k; g.stats = tvStats(g.rows);
+    g.children = tvBuild(g.rows, levels, li + 1, g.path);
+    return g;
+  });
+  nodes.sort(function(a, b) {
+    var ua = a.key === '~none', ub = b.key === '~none';
+    if (ua !== ub) return ua ? 1 : -1;                                  // Unassigned / missing always last
+    if (_tv.lens === 'geo') return String(a.label).localeCompare(String(b.label));   // geography: A to Z
+    return b.stats.n - a.stats.n || String(a.label).localeCompare(String(b.label));   // people: biggest load first
+  });
+  return nodes;
+}
+
+function tvToggle(path) {
+  var cur = tvIsOpen(_tv._nodeLevel[path], path); _tv.open[path] = !cur; renderDmTeam();
+}
+function tvIsOpen(level, path) { return _tv.open[path] !== undefined ? _tv.open[path] : (level + 1 < _tv.depth); }
+function tvDepth(n) { _tv.depth = n; _tv.open = {}; renderDmTeam(); }
+function tvSet(k, v) { _tv[k] = v; if (k === 'lens') { _tv.depth = 1; _tv.open = {}; } renderDmTeam(); }
+function tvSearch(v) { _tv.search = v; renderDmTeam(); var i = document.getElementById('tvSearch'); if (i) { i.focus(); i.setSelectionRange(v.length, v.length); } }
+function tvResetScope() { _tv.status = ['Retailing']; _tv.zones = []; _tv.types = []; _tv.search = ''; renderDmTeam(); }
+
+// multi-select menus (status, zone, type)
+function tvMenuToggle(key, ev) { if (ev) ev.stopPropagation(); _tv.menu = _tv.menu === key ? '' : key; renderDmTeam(); }
+function tvMenuPick(key, val, on) { var a = _tv[key], i = a.indexOf(val); if (on && i === -1) a.push(val); else if (!on && i !== -1) a.splice(i, 1); renderDmTeam(); }
+function tvMenuClear(key, ev) { if (ev) ev.stopPropagation(); _tv[key] = []; renderDmTeam(); }
+document.addEventListener('click', function(e) {
+  if (_tv.menu && !(e.target.closest && e.target.closest('.tv-menu'))) { _tv.menu = ''; if (_dmView === 'team') renderDmTeam(); }
+});
+function tvMenuHtml(key, label, allLabel, items) {
+  var sel = _tv[key], open = _tv.menu === key;
+  var txt = !sel.length ? allLabel : (sel.length === 1 ? sel[0] : sel.length + ' ' + label + ' selected');
+  return '<div class="multi-filter-wrap tv-menu"><div class="multi-filter-btn' + (open || sel.length ? ' active' : '') + '" onclick="tvMenuToggle(\'' + key + '\', event)"><span>' + escHtml(txt) + '</span> <span style="font-size:10px;color:var(--text-muted);">▾</span></div>' +
+    '<div class="multi-filter-dropdown' + (open ? ' open' : '') + '"><div>' +
+    items.map(function(x){ return '<label class="multi-filter-item"><input type="checkbox" ' + (sel.indexOf(x) !== -1 ? 'checked' : '') + ' data-v="' + escHtml(x) + '" onchange="tvMenuPick(\'' + key + '\', this.dataset.v, this.checked)"><span>' + escHtml(x) + '</span></label>'; }).join('') +
+    '</div><div class="multi-filter-clear" onclick="tvMenuClear(\'' + key + '\', event)">✕ Clear</div></div></div>';
+}
+
+function tvApplicable(dim, levels, li) { var i = levels.indexOf(dim); return i === -1 || i > li; }
+
+function renderDmTeam() {
+  var wrap = document.getElementById('dmTeamView'); if (!wrap) return;
+  var hadFocus = document.activeElement && document.activeElement.id === 'tvSearch';
+  var all = getDealerMasterList();
+  var cfg = TV_LENSES[_tv.lens], levels = cfg.levels;
+  var rows = tvRows(), total = rows.length, S = tvStats(rows);
+  var tree = tvBuild(rows, levels, 0, _tv.lens);
+  _tv._nodeLevel = {};
+
+  var rootMax = tree.reduce(function(m, n){ return Math.max(m, n.stats.n); }, 1);
+
+  // ---- KPIs
+  var rmAssigned = rows.filter(function(r){ return r.rmK !== '~none'; }).length;
+  var avgRm = S.rms ? rmAssigned / S.rms : 0, avgPoc = S.pocs ? (total - S.noPoc) / S.pocs : 0;
+  var kpi = function(label, value, sub, cls, click) {
+    return '<div class="stat-card' + (click ? ' stat-card-clickable' : '') + '"' + (click ? ' onclick="' + click + '"' : '') + '><div class="stat-label">' + label + '</div><div class="stat-value ' + (cls || '') + '" style="' + (String(value).length > 9 ? 'font-size:19px;line-height:1.5;' : '') + '">' + value + '</div><div class="stat-sub">' + sub + '</div></div>';
+  };
+  var kpis = '<div class="stats-bar tv-kpis">' +
+    kpi('Dealers in scope', total, 'of ' + all.length + ' in the Master') +
+    kpi('VF RMs', S.rms, 'avg ' + (avgRm ? avgRm.toFixed(1) : '0') + ' dealers each') +
+    kpi('VF POCs', S.pocs, 'avg ' + (avgPoc ? avgPoc.toFixed(1) : '0') + ' dealers each') +
+    kpi('No VF RM', S.noRm, S.noRm ? 'review these dealers ↗' : 'all dealers covered', S.noRm ? 'tv-bad' : 'tv-good', S.noRm ? 'tvSet(\'gapOpen\', true)' : '') +
+    kpi('No VF POC', S.noPoc, S.noPoc ? 'review these dealers ↗' : 'all dealers covered', S.noPoc ? 'tv-bad' : 'tv-good', S.noPoc ? 'tvSet(\'gapOpen\', true)' : '') + '</div>';
+
+  // ---- filter bar
+  var statuses = Array.from(new Set(all.map(function(d){ return tvNorm(d.dealerStatus); }).filter(Boolean))).sort();
+  var zones = Array.from(new Set(all.map(function(d){ return tvNorm(d.zone); }).filter(Boolean))).sort();
+  var types = Array.from(new Set(all.map(function(d){ return tvNorm(d.dodoCocoType); }).filter(Boolean))).sort();
+  var depthBtns = cfg.names.map(function(n, i){ return '<button class="' + (_tv.depth === i + 1 ? 'on' : '') + '" onclick="tvDepth(' + (i + 1) + ')" title="Open the tree down to ' + n.toLowerCase() + '">' + n + '</button>'; }).join('');
+  var bar = '<div class="fv-bar">' +
+    '<div class="tm-seg"><button class="' + (_tv.lens === 'rm' ? 'on' : '') + '" onclick="tvSet(\'lens\',\'rm\')">By VF RM</button><button class="' + (_tv.lens === 'geo' ? 'on' : '') + '" onclick="tvSet(\'lens\',\'geo\')">By geography</button></div>' +
+    '<input type="text" class="search-box" id="tvSearch" placeholder="Search RM, POC, state, location, dealer…" value="' + escHtml(_tv.search) + '" oninput="tvSearch(this.value)" style="width:250px;">' +
+    tvMenuHtml('status', 'statuses', 'All statuses', statuses) + tvMenuHtml('zones', 'zones', 'All zones', zones) + (types.length > 1 ? tvMenuHtml('types', 'types', 'DODO / COCO', types) : '') +
+    '<button class="btn btn-secondary btn-sm" onclick="tvResetScope()" title="Back to Retailing dealers, no other filters">Reset</button>' +
+    '<button class="btn btn-secondary btn-sm" onclick="exportDmTeam()">⬇ Export Excel</button></div>' +
+    '<div class="tv-depth"><span>Show down to:</span><div class="tm-seg">' + depthBtns + '</div>' +
+    '<span class="tv-hint">' + (_tv.status.length ? 'Counting ' + escHtml(_tv.status.join(', ')) + ' dealers' : 'Counting dealers of every status') + '. Click a row to open or close it.</span></div>';
+
+  // ---- gaps panel (dealers with no VF RM or no VF POC)
+  var gaps = rows.filter(function(r){ return r.rmK === '~none' || r.pocK === '~none'; });
+  var gapHtml = '';
+  if (gaps.length) {
+    gapHtml = '<div class="tv-gap"><div class="tv-gap-h" onclick="tvSet(\'gapOpen\', ' + (!_tv.gapOpen) + ')"><b>⚠ ' + gaps.length + ' dealer' + (gaps.length === 1 ? '' : 's') + ' without a full owner</b> <span>' + S.noRm + ' without a VF RM · ' + S.noPoc + ' without a VF POC</span><span class="tv-link">' + (_tv.gapOpen ? 'hide' : 'show') + '</span></div>' +
+      (_tv.gapOpen ? '<div style="overflow-x:auto;"><table class="dealer-table"><thead><tr><th>Dealer</th><th>Location</th><th>State</th><th>Status</th><th>VF RM</th><th>VF POC</th><th></th></tr></thead><tbody>' +
+        gaps.slice().sort(function(a, b){ return dmCompareDefault(a.d, b.d); }).slice(0, 150).map(function(r){
+          return '<tr><td style="font-weight:600;font-size:13px;">' + escHtml(tvDealerLabel(r.d)) + '</td><td style="font-size:12px;">' + escHtml(r.loc) + '</td><td style="font-size:12px;">' + escHtml(r.state) + '</td><td style="font-size:12px;">' + escHtml(r.status) + '</td>' +
+            '<td style="font-size:12px;' + (r.rmK === '~none' ? 'color:var(--flag);' : '') + '">' + escHtml(r.rmK === '~none' ? 'Missing' : r.rm) + '</td><td style="font-size:12px;' + (r.pocK === '~none' ? 'color:var(--flag);' : '') + '">' + escHtml(r.pocK === '~none' ? 'Missing' : r.poc) + '</td>' +
+            '<td><button class="btn btn-secondary btn-sm" onclick="openEditDealerMasterModal(' + r.idx + ')">Edit</button></td></tr>'; }).join('') +
+        '</tbody></table></div>' + (gaps.length > 150 ? '<div class="tv-hint" style="padding:8px 12px;">Showing the first 150. Export to Excel for the full list.</div>' : '') : '') + '</div>';
+  }
+
+  // ---- the drill-down table
+  // geography lens: who covers this place (the VF RMs, biggest share first)
+  function coveredBy(n) {
+    if (_tv.lens !== 'geo' || n.level < 1) return '';
+    var by = {}; n.rows.forEach(function(r){ if (r.rmK === '~none') return; by[r.rmK] = by[r.rmK] || { name: r.rm, n: 0 }; by[r.rmK].n++; });
+    var list = Object.keys(by).map(function(k){ return by[k]; }).sort(function(a, b){ return b.n - a.n || a.name.localeCompare(b.name); });
+    if (!list.length) return '';
+    return '<span class="tv-ctx" title="' + escHtml(list.map(function(x){ return x.name + ' (' + x.n + ')'; }).join(', ')) + '">RM: ' + escHtml(list.slice(0, 3).map(function(x){ return x.name + ' (' + x.n + ')'; }).join(', ')) + (list.length > 3 ? ' +' + (list.length - 3) + ' more' : '') + '</span>';
+  }
+  function cell(v, ok) { return '<td class="tv-n' + (ok ? '' : ' na') + '">' + (ok ? v : '–') + '</td>'; }
+  function nodeRows(nodes, depthLevel) {
+    var out = '';
+    nodes.forEach(function(n) {
+      _tv._nodeLevel[n.path] = n.level;
+      var s = n.stats, open = tvIsOpen(n.level, n.path), pct = total ? Math.round(s.n * 1000 / total) / 10 : 0;
+      var lblCls = n.key === '~none' ? ' tv-unas' : '';
+      var badge = '';
+      var gapChips = '';
+      if (s.noRm && tvApplicable('rm', levels, n.level)) gapChips += '<span class="tv-b bad" title="Dealers here with no VF RM">No RM ' + s.noRm + '</span>';
+      if (s.noPoc && tvApplicable('poc', levels, n.level) && !(n.field === 'poc')) gapChips += '<span class="tv-b bad" title="Dealers here with no VF POC">No POC ' + s.noPoc + '</span>';
+      out += '<tr class="tv-row tv-l' + n.level + (open ? ' open' : '') + '" data-p="' + escHtml(n.path) + '" onclick="tvToggle(this.dataset.p)">' +
+        '<td style="padding-left:' + (12 + n.level * 24) + 'px;"><span class="tv-caret">' + (open ? '▾' : '▸') + '</span><span class="tv-tag t-' + n.field + '">' + TV_TAG[n.field] + '</span><span class="tv-name' + lblCls + '">' + escHtml(n.label) + '</span>' + badge + gapChips + coveredBy(n) + '</td>' +
+        '<td class="tv-n"><b>' + s.n + '</b></td>' +
+        '<td class="tv-share"><div class="tv-bar"><i style="width:' + Math.max(2, Math.round(s.n * 100 / rootMax)) + '%"></i></div><span>' + pct + '%</span></td>' +
+        cell(s.states, tvApplicable('state', levels, n.level)) + cell(s.locs, tvApplicable('loc', levels, n.level)) +
+        cell(s.rms, tvApplicable('rm', levels, n.level)) + cell(s.pocs, tvApplicable('poc', levels, n.level)) +
+        '<td class="tv-n">' + s.dodo + '</td><td class="tv-n">' + s.coco + '</td></tr>';
+      if (open) {
+        if (n.children.length) out += nodeRows(n.children, n.level + 1);
+        else out += n.rows.slice().sort(function(a, b){ return tvDealerLabel(a.d).localeCompare(tvDealerLabel(b.d)); }).map(function(r) {
+          var ctx = (_tv.lens === 'geo') ? '<span class="tv-ctx">RM: ' + escHtml(r.rm) + ' · POC: ' + escHtml(r.poc) + '</span>' : '<span class="tv-ctx">' + escHtml(r.status) + '</span>';
+          return '<tr class="tv-row tv-leaf"><td style="padding-left:' + (12 + (n.level + 1) * 24) + 'px;"><span class="tv-caret"></span><span class="tv-tag t-dealer">DEALER</span><span class="tv-name">' + escHtml(tvDealerLabel(r.d)) + '</span>' + ctx + '</td>' +
+            '<td class="tv-n">1</td><td></td><td></td><td></td><td></td><td></td><td class="tv-n">' + (r.type.toUpperCase() === 'DODO' ? 1 : 0) + '</td><td class="tv-n">' + (r.type.toUpperCase() === 'COCO' ? 1 : 0) + '</td>' +
+            '</tr>';
+        }).join('');
+      }
+    });
+    return out;
+  }
+  var table = !total
+    ? '<div class="empty-state"><div class="empty-icon">🧭</div><div>No dealers match the current scope.</div></div>'
+    : '<div class="tv-wrap"><table class="dealer-table tv-table"><thead><tr><th>' + (_tv.lens === 'rm' ? 'VF RM › VF POC › State › Location › Dealer' : 'Zone › State › Location › Dealer') + '</th><th class="tv-n">Dealers</th><th>Share of scope</th><th class="tv-n">States</th><th class="tv-n">Locations</th><th class="tv-n">VF RMs</th><th class="tv-n">VF POCs</th><th class="tv-n">DODO</th><th class="tv-n">COCO</th></tr></thead><tbody>' + nodeRows(tree, 0) + '</tbody></table></div>';
+  wrap.innerHTML = kpis + bar + gapHtml + table;
+  if (hadFocus) { var i = document.getElementById('tvSearch'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+}
+
+// Excel: one line per RM and POC (with their coverage), and the dealer list behind it
+function exportDmTeam() {
+  var rows = tvRows();
+  if (!rows.length) { toast('Nothing to export.'); return; }
+  var by = {}, order = [];
+  rows.forEach(function(r) { if (!by[r.rmK]) { by[r.rmK] = { label: r.rm, rows: [] }; order.push(r.rmK); } by[r.rmK].rows.push(r); });
+  order.sort(function(a, b){ if ((a === '~none') !== (b === '~none')) return a === '~none' ? 1 : -1; return by[b].rows.length - by[a].rows.length || by[a].label.localeCompare(by[b].label); });
+  var total = rows.length;
+  var sum = [['VF RM', 'VF POC', 'Level', 'Dealers', '% of scope', 'States', 'Locations', 'DODO', 'COCO']];
+  var line = function(rm, poc, lvl, rs) { var s = tvStats(rs); sum.push([rm, poc, lvl, s.n, Math.round(s.n * 1000 / total) / 10, s.states, s.locs, s.dodo, s.coco]); };
+  order.forEach(function(k) {
+    var g = by[k]; line(g.label, '(all)', 'VF RM', g.rows);
+    var pg = {}, po = []; g.rows.forEach(function(r){ if (!pg[r.pocK]) { pg[r.pocK] = { label: r.poc, rows: [] }; po.push(r.pocK); } pg[r.pocK].rows.push(r); });
+    po.sort(function(a, b){ if ((a === '~none') !== (b === '~none')) return a === '~none' ? 1 : -1; return pg[b].rows.length - pg[a].rows.length || pg[a].label.localeCompare(pg[b].label); });
+    po.forEach(function(p){ line(g.label, pg[p].label, 'VF POC', pg[p].rows); });
+  });
+  var det = [['VF RM', 'VF POC', 'Zone', 'State', 'Location', 'Dealer', 'DODO / COCO', 'Dealer status']];
+  order.forEach(function(k) {
+    by[k].rows.slice().sort(function(a, b){ return a.poc.localeCompare(b.poc) || dmCompareDefault(a.d, b.d); }).forEach(function(r){ det.push([r.rm, r.poc, r.zone, r.state, r.loc, tvDealerLabel(r.d), r.type, r.status]); });
+  });
+  var note = [['Scope'], ['Status: ' + (_tv.status.length ? _tv.status.join(', ') : 'all')], ['Zones: ' + (_tv.zones.length ? _tv.zones.join(', ') : 'all')], ['DODO / COCO: ' + (_tv.types.length ? _tv.types.join(', ') : 'all')], ['Search: ' + (_tv.search || '—')],
+    ['Dealers counted: ' + total], ['"Unassigned" means the Dealer Master has no VF RM / VF POC for those dealers.']];
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sum), 'RM & POC coverage');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(det), 'Dealer detail');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(note), 'Scope');
+  XLSX.writeFile(wb, 'Euler_VF_RM_POC_Coverage_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+  toast('✅ Export ready');
+}
+
 // TEAM VIEW — anyone can view it (read-only). One user, "admin", with a password (kept hashed in the Team_Admin sheet tab)
 // can change it; the people shown here are just records (name, role, who they report to) and never sign in. Changes are
 // checked on the server with the password on every request, and the password is kept in memory only (never in browser
