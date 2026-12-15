@@ -913,6 +913,15 @@
         <div class="multi-filter-clear" onclick="clearFinMultiFilter('finCat')">✕ Clear</div>
       </div>
     </div>
+    <div class="multi-filter-wrap" id="finProdFilterWrap" title="Show only financiers enabled for the selected product(s)">
+      <div class="multi-filter-btn" id="finProdFilterBtn" onclick="toggleFinMultiFilter('finProd')">
+        <span id="finProdFilterLabel">All Products</span> <span style="font-size:10px;color:var(--text-muted);">▾</span>
+      </div>
+      <div class="multi-filter-dropdown" id="finProdFilterDropdown">
+        <div id="finProdFilterItems"></div>
+        <div class="multi-filter-clear" onclick="clearFinMultiFilter('finProd')">✕ Clear</div>
+      </div>
+    </div>
     <select class="filter-select" id="finFilterInstrument" onchange="renderFinancierMaster()">
       <option value="">All Instruments</option>
       <option value="OL">OL</option>
@@ -4090,10 +4099,10 @@ function clearFIMasterFilters() {
   document.getElementById('finMasterSearch').value = '';
   var fi = document.getElementById('finFilterInstrument'); if (fi) fi.value = '';
   var fl = document.getElementById('finFilterLinked'); if (fl) fl.value = '';
-  _finMouFilter = []; _finStatusFilter = []; _finCatFilter = []; _finSort = { col: null, dir: 1 };
-  ['finMouFilterLabel','finStatusFilterLabel','finCatFilterLabel'].forEach(function(id){
+  _finMouFilter = []; _finStatusFilter = []; _finCatFilter = []; _finProdFilter = []; _finSort = { col: null, dir: 1 };
+  ['finMouFilterLabel','finStatusFilterLabel','finCatFilterLabel','finProdFilterLabel'].forEach(function(id){
     var el=document.getElementById(id);
-    if(el) el.textContent = id==='finMouFilterLabel'?'All MoU Status':id==='finStatusFilterLabel'?'All Statuses':'All Categories';
+    if(el) el.textContent = id==='finMouFilterLabel'?'All MoU Status':id==='finStatusFilterLabel'?'All Statuses':id==='finProdFilterLabel'?'All Products':'All Categories';
   });
   populateFinMultiFilters();
   renderFinancierMaster();
@@ -4134,6 +4143,8 @@ function renderFinancierMaster(skipDropdowns) {
         if (filterLinked === 'unlinked' &&  isLinked) return false;
       }
       if (_finMouFilter.length && _finMouFilter.indexOf(f.meta.mouStatus||'') === -1) return false;
+      // Product filter: keep a financier if it is enabled for ANY of the selected products
+      if (_finProdFilter.length && !_finProdFilter.some(function(k){ return finMetaHasProd(f.meta, k); })) return false;
       return true;
     });
 
@@ -4463,6 +4474,24 @@ var _finMouFilter = [];
 
 var _finStatusFilter = [];
 var _finCatFilter    = [];
+var _finProdFilter   = [];   // FI Master meta keys: '3wc' | '3wp' | '4wc' (4WCS) | '4wct' (4WCT)
+var FIN_PROD_OPTS = [
+  { key:'3wc',  label:'3WC'  },
+  { key:'3wp',  label:'3WP'  },
+  { key:'4wc',  label:'4WCS' },
+  { key:'4wct', label:'4WCT' }
+];
+function finMetaHasProd(meta, key) {
+  var v = meta ? meta[key] : '';
+  if (v === true || v === 1) return true;
+  v = String(v == null ? '' : v).trim().toUpperCase();
+  return v === 'Y' || v === 'YES' || v === 'TRUE' || v === '1' || v === '✓';
+}
+function finProdLabel() {
+  if (!_finProdFilter.length) return 'All Products';
+  return FIN_PROD_OPTS.filter(function(o){ return _finProdFilter.indexOf(o.key) > -1; })
+    .map(function(o){ return o.label; }).join(', ');
+}
 
 function toggleFinMultiFilter(key) {
   var ddId  = key + 'FilterDropdown';
@@ -4497,6 +4526,7 @@ function populateFinMultiFilters() {
   }
   build('finStatus', FI_STATUSES, _finStatusFilter, 'finStatusFilterLabel');
   build('finCat', FI_CATEGORIES, _finCatFilter, 'finCatFilterLabel');
+  populateFinProdFilter();
   populateFinMouFilter();
 }
 
@@ -4512,8 +4542,11 @@ function clearFinMultiFilter(key) {
   } else if (key === 'finCat') {
     _finCatFilter = [];
     var lbl = document.getElementById('finCatFilterLabel'); if (lbl) lbl.textContent = 'All Categories';
+  } else if (key === 'finProd') {
+    _finProdFilter = [];
+    var lbl = document.getElementById('finProdFilterLabel'); if (lbl) lbl.textContent = 'All Products';
   }
-  if (!skipDropdowns) populateFinMultiFilters();
+  populateFinMultiFilters();
   renderFinancierMaster();
 }
 
@@ -4545,6 +4578,25 @@ function populateFinMouFilter() {
       var lbl = document.getElementById('finMouFilterLabel');
       if (lbl) lbl.textContent = _finMouFilter.length ? _finMouFilter.join(', ') : 'All MoU Status';
       renderFinancierMaster();
+    });
+  });
+}
+
+function populateFinProdFilter() {
+  var container = document.getElementById('finProdFilterItems');
+  if (!container) return;
+  container.innerHTML = FIN_PROD_OPTS.map(function(o) {
+    var checked = _finProdFilter.indexOf(o.key) > -1;
+    return '<label class="multi-filter-item"><input type="checkbox" value="' + o.key + '" ' + (checked?'checked':'') + '><span>' + o.label + '</span></label>';
+  }).join('');
+  container.querySelectorAll('input[type=checkbox]').forEach(function(cb) {
+    cb.addEventListener('change', function() {
+      var val = cb.value;
+      if (cb.checked) { if (_finProdFilter.indexOf(val)===-1) _finProdFilter.push(val); }
+      else { var i=_finProdFilter.indexOf(val); if (i>-1) _finProdFilter.splice(i,1); }
+      var lbl = document.getElementById('finProdFilterLabel');
+      if (lbl) lbl.textContent = finProdLabel();
+      renderFinancierMaster(true);
     });
   });
 }
