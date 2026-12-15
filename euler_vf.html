@@ -927,6 +927,9 @@
     <label class="fid-field"><span class="fid-label">Financier</span>
       <select class="filter-select" id="fidFin" onchange="fidSet('fin', this.value)"></select>
     </label>
+    <label class="fid-field"><span class="fid-label">Dealer <span style="text-transform:none;letter-spacing:0;">(sold showroom)</span></span>
+      <select class="filter-select" id="fidDealer" style="max-width:300px;" onchange="fidSet('dealer', this.value)"></select>
+    </label>
     <div class="fid-field"><span class="fid-label">Period</span>
       <div class="fid-seg" id="fidPeriodSeg">
         <button type="button" data-v="last12" onclick="fidSet('period','last12')">Last 12 months</button>
@@ -948,6 +951,7 @@
     <button class="fid-link" id="fidReset" style="display:none;margin-left:auto;" onclick="fidReset()">Reset filters</button>
   </div>
 
+  <div id="fidDealerNote" class="fid-note" style="display:none;margin:-6px 0 14px;"></div>
   <div id="fidStatus" class="fid-note">Loading financier cases…</div>
 
   <div id="fidBody" style="display:none;">
@@ -987,6 +991,14 @@
       <div class="fid-tablewrap fid-tall" id="fidRankTable"></div>
     </section>
 
+    <section class="fid-card" id="fidDealerCard">
+      <div class="fid-head">
+        <div><div class="fid-h2">Cases by dealer</div><div class="fid-sub" id="fidDealerSub">Sold showroom, ranked by financed cases in the period and product chosen above.</div></div>
+        <input class="fid-search" type="search" id="fidDealerSearch" placeholder="Find a dealer, city or state" oninput="fidDealerSearch(this.value)">
+      </div>
+      <div class="fid-tablewrap fid-tall" id="fidDealerTable"></div>
+    </section>
+
     <details class="fid-defs">
       <summary>How the numbers are counted</summary>
       <ul>
@@ -995,6 +1007,7 @@
         <li>Financier names are typed by hand at showrooms, so spelling variants are merged (for example every Shriram spelling becomes Shriram Finance, and CKRES becomes Ckers Finance).</li>
         <li>Share of financed cases: the financier's cases as a share of every financed Euler vehicle in the same period and product. With all financiers selected, the tile shows finance penetration instead: financed vehicles as a share of all Euler vehicles invoiced.</li>
         <li>Last full month is the latest complete month in the period, compared with the calendar month before it. The export's final month is usually part of a month.</li>
+        <li>Dealer is the sold showroom name from the sales export (column X). Names that differ only by capital letters or extra spaces are merged. Choosing a dealer limits every figure on the page to that showroom, and choosing a financier as well shows that financier's cases at that dealer.</li>
         <li>An active state or city has at least one case in the period. Records with no state or city are counted in the totals but not as a location.</li>
       </ul>
     </details>
@@ -2607,7 +2620,9 @@ const API = {
     if (!r.ok) {
       var err = new Error('Request failed (' + r.status + ')');
       err.status = r.status;
-      return Promise.reject(err);
+      // keep the server's own explanation (e.g. a validation message) for callers that want to show it
+      return r.text().then(function(t) { try { err.serverMessage = (JSON.parse(t) || {}).error || ''; } catch (e) { err.serverMessage = ''; } return Promise.reject(err); },
+                           function() { return Promise.reject(err); });
     }
     return r.text().then(function(text) {
       if (!text) return null;
@@ -12910,6 +12925,17 @@ function tmRemove(id) {
     const header = (table[0] || []).map((h) => (h == null ? '' : String(h).trim().toLowerCase()));
     const col = {};
     NEEDED.forEach((name) => { col[name] = header.indexOf(name); });
+    // Dealer = the "sold showroom name" column (column X in the export). Found by its header; column X is the fallback.
+    const norm = (h) => h.replace(/[^a-z0-9]+/g, ' ').trim();
+    const nh = header.map(norm);
+    let dIdx = -1;
+    for (const want of ['sold showroom name', 'sold showroom', 'showroom name', 'sold dealer name']) { dIdx = nh.indexOf(want); if (dIdx >= 0) break; }
+    if (dIdx < 0) dIdx = nh.findIndex((h) => h.includes('showroom'));
+    let dealerFrom = dIdx >= 0 ? 'header' : 'column X';
+    if (dIdx < 0 && header.length > 23) dIdx = 23;
+    col.dealer = dIdx;
+    const dealerHeader = dIdx >= 0 ? (String((table[0] || [])[dIdx] == null ? '' : (table[0] || [])[dIdx]).trim() || '(blank header)') : '';
+    const dealerCanon = new Map();
     const missing = NEEDED.filter((n) => col[n] < 0);
     if (missing.length) throw new Error('This file is missing the column' + (missing.length > 1 ? 's ' : ' ') + missing.join(', ') + '. Upload the raw sales export.');
     const get = (r, n) => { const v = r[col[n]]; return v == null || String(v).trim() === '' ? null : v; };
@@ -12935,16 +12961,22 @@ function tmRemove(id) {
       const st = get(r, 'state_name');
       const state = st == null ? 'Unknown' : String(st).trim();
       const city = cleanCity(get(r, 'city_name'));
+      let dealer = 'Unknown';
+      const dv = col.dealer >= 0 ? get(r, 'dealer') : null;
+      if (dv != null) {
+        const ds = String(dv).replace(/\s+/g, ' ').trim();
+        if (ds) { const dk = ds.toLowerCase(); if (!dealerCanon.has(dk)) dealerCanon.set(dk, ds); dealer = dealerCanon.get(dk); }
+      }
       const month = dt.y + '-' + pad(dt.mo);
-      const k = [month, financier, financed, product, model, state, city].join('\u0001');
+      const k = [month, financier, financed, product, model, state, city, dealer].join('\u0001');
       counts.set(k, (counts.get(k) || 0) + 1);
     }
     if (!last) throw new Error('No rows with a readable invoice date were found.');
     const monthEnd = new Date(Date.UTC(last.y, last.mo, 0)).getUTCDate() === last.d;
     const partial = monthEnd ? null : last.y + '-' + pad(last.mo);
     const rows = Array.from(counts, ([k, cases]) => {
-      const [month, financier, financed, product, model, state, city] = k.split('\u0001');
-      return { month, financier, financed: Number(financed), product, model, state, city, cases, complete: month === partial ? 0 : 1 };
+      const [month, financier, financed, product, model, state, city, dealer] = k.split('\u0001');
+      return { month, financier, financed: Number(financed), product, model, state, city, dealer, cases, complete: month === partial ? 0 : 1 };
     }).sort((a, b) => (a.month < b.month ? -1 : a.month > b.month ? 1 : 0));
     const latest = `${last.y}-${pad(last.mo)}-${pad(last.d)}`;
     return {
@@ -12954,10 +12986,12 @@ function tmRemove(id) {
         { label: 'Input', value: fileName },
         { label: 'Vehicles in input', value: String(vehicles) },
         { label: 'Dropped (no invoice date)', value: String(noDate) },
+        { label: 'Dealer column', value: dealerHeader ? dealerHeader + (dealerFrom === 'column X' ? ' (taken from column X)' : '') : 'not found' },
         { label: 'Latest invoice date', value: latest },
         { label: 'Prepared at', value: new Date().toISOString() },
       ],
-      summary: { vehicles, noDate, latest, financed: rows.reduce((t, r) => t + (r.financed ? r.cases : 0), 0) },
+      summary: { vehicles, noDate, latest, financed: rows.reduce((t, r) => t + (r.financed ? r.cases : 0), 0),
+        dealerHeader, dealerFrom, dealers: dealerCanon.size },
     };
   }
 
@@ -12974,7 +13008,7 @@ var FID_PRODUCTS = ['4WC', '3WC', '3WP'];
 var FID_COLORS = ['#818cf8', '#34d399', '#fbbf24'];
 var FID_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 var FID_PERIODS = { last12: 'the last 12 months', fy27: 'FY27', fy26: 'FY26', fy25: 'FY25', fy24: 'FY24', all: 'all months' };
-var _fid = { rows: null, meta: {}, source: '', loading: false, error: '', period: 'last12', product: '', fin: '', query: '', open: {}, c: null };
+var _fid = { rows: null, meta: {}, source: '', loading: false, error: '', period: 'last12', product: '', fin: '', dealer: '', query: '', dquery: '', open: {}, c: null, hasDealer: false };
 
 function fidMonthShort(m) { return FID_MON[+m.slice(5, 7) - 1] + ' ' + m.slice(2, 4); }
 function fidMonthLong(m) { return FID_MON[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4); }
@@ -13001,7 +13035,7 @@ function fidRowsFrom(cols, rows) {
   return rows.map(function(a) {
     return { month: String(a[ix.month]), financier: String(a[ix.financier]), financed: Number(a[ix.financed]) === 1 ? 1 : 0,
       product: String(a[ix.product]), model: String(a[ix.model]), state: String(a[ix.state] || 'Unknown'),
-      city: String(a[ix.city] || 'Unknown'), cases: Number(a[ix.cases]) || 0, complete: Number(a[ix.complete]) === 0 ? 0 : 1 };
+      city: String(a[ix.city] || 'Unknown'), dealer: ix.dealer == null ? '' : String(a[ix.dealer] == null ? '' : a[ix.dealer]).trim(), cases: Number(a[ix.cases]) || 0, complete: Number(a[ix.complete]) === 0 ? 0 : 1 };
   }).filter(function(r) { return /^\d{4}-\d{2}$/.test(r.month); });
 }
 
@@ -13011,6 +13045,7 @@ function fidLoad(force) {
   fidRender();
   return API.get('/api/fi_cases').then(function(res) {
     _fid.rows = fidRowsFrom(res.columns || [], res.rows || []);
+    _fid.hasDealer = _fid.rows.some(function(r) { return r.dealer && r.dealer !== 'Unknown'; });
     _fid.meta = res.meta || {}; _fid.source = res.source || '';
   }).catch(function(e) {
     _fid.error = 'The financier cases could not be loaded (' + ((e && e.message) || 'error') + ').';
@@ -13020,14 +13055,16 @@ function fidLoad(force) {
 function renderFIDash() { fidLoad(false); fidRender(); }
 
 function fidSet(key, value) { _fid[key] = value || ''; fidRender(); }
-function fidReset() { _fid.fin = ''; _fid.period = 'last12'; _fid.product = ''; fidRender(); }
+function fidReset() { _fid.fin = ''; _fid.dealer = ''; _fid.period = 'last12'; _fid.product = ''; fidRender(); }
+function fidDealerSearch(v) { _fid.dquery = String(v || '').trim().toLowerCase(); fidDrawDealers(); }
+function fidPickDealer(i) { var d = _fid.c.dealersShown[i].dealer; _fid.dealer = (_fid.dealer === d) ? '' : d; fidRender(); }
 function fidSearch(v) { _fid.query = String(v || '').trim().toLowerCase(); fidDrawRank(); }
 function fidToggleState(i) { var s = _fid.c.byState[i].state; if (_fid.open[s]) delete _fid.open[s]; else _fid.open[s] = 1; fidDrawStates(); }
 function fidPick(i) { var f = _fid.c.rankShown[i].financier; _fid.fin = (_fid.fin === f) ? '' : f; fidRender(); }
 
 // Which rows the current filters select.
 function fidScope() {
-  var rows = _fid.rows, period = _fid.period || 'last12', product = _fid.product || '', fin = _fid.fin || '';
+  var rows = _fid.rows, period = _fid.period || 'last12', product = _fid.product || '', fin = _fid.fin || '', dealer = _fid.dealer || '';
   var seen = {}, all = [];
   rows.forEach(function(r) { if (!seen[r.month]) { seen[r.month] = 1; all.push(r.month); } });
   all.sort();
@@ -13037,7 +13074,8 @@ function fidScope() {
   else { var fy = 2000 + Number(period.slice(2)); months = all.filter(function(m) { return fidFyOf(m) === fy; }); }
   var inMonths = {}; months.forEach(function(m) { inMonths[m] = 1; });
   var incomplete = {}; rows.forEach(function(r) { if (r.complete === 0) incomplete[r.month] = 1; });
-  var productRows = rows.filter(function(r) { return !product || r.product === product; });
+  var productAll = rows.filter(function(r) { return !product || r.product === product; });   // every dealer
+  var productRows = dealer ? productAll.filter(function(r) { return r.dealer === dealer; }) : productAll;
   var inScope = productRows.filter(function(r) { return inMonths[r.month]; });
   var financed = inScope.filter(function(r) { return r.financed === 1; });
   var mine = fin ? financed.filter(function(r) { return r.financier === fin; }) : financed;
@@ -13045,7 +13083,7 @@ function fidScope() {
   var last = fullInPeriod.length ? fullInPeriod[fullInPeriod.length - 1] : null;
   var prev = last ? fidPrevOf(last) : null;
   var financedAll = productRows.filter(function(r) { return r.financed === 1; });
-  return { months: months, incomplete: incomplete, inScope: inScope, financed: financed, mine: mine, last: last, prev: prev, financedAll: financedAll, fin: fin };
+  return { months: months, incomplete: incomplete, inScope: inScope, financed: financed, mine: mine, last: last, prev: prev, financedAll: financedAll, fin: fin, dealer: dealer, productAll: productAll, inMonths: inMonths };
 }
 
 function fidCompute() {
@@ -13113,9 +13151,23 @@ function fidCompute() {
   // product mix
   var MODELS = { '4WC': 'Turbo, Storm', '3WC': 'HiLoad', '3WP': 'HiCity, HiRange, NEO' };
   c.mix = FID_PRODUCTS.map(function(p) { var n = fidSum(s.mine.filter(function(r) { return r.product === p; })); return { product: p, models: MODELS[p], cases: n, share: fidPct1(n, total) }; });
-  // every financier ever, biggest first (for the picker)
-  var allT = {}; _fid.rows.forEach(function(r) { if (r.financed === 1) allT[r.financier] = (allT[r.financier] || 0) + r.cases; });
+  // pickers: only financiers who sold at the chosen dealer, only dealers that used the chosen financier (so no empty combinations)
+  var allT = {}; _fid.rows.forEach(function(r) { if (r.financed === 1 && (!s.dealer || r.dealer === s.dealer)) allT[r.financier] = (allT[r.financier] || 0) + r.cases; });
   c.finList = Object.keys(allT).sort(function(a, b) { return allT[b] - allT[a] || a.localeCompare(b); });
+  var dSeen = {}; _fid.rows.forEach(function(r) { if (r.financed === 1 && r.dealer && r.dealer !== 'Unknown' && (!s.fin || r.financier === s.fin)) dSeen[r.dealer] = 1; });
+  c.dealerList = Object.keys(dSeen).sort(function(a, b) { return a.toLowerCase() < b.toLowerCase() ? -1 : a.toLowerCase() > b.toLowerCase() ? 1 : 0; });
+  // dealer ranking (ignores the dealer picker itself, follows financier, product and period)
+  var dPool = s.productAll.filter(function(r) { return r.financed === 1 && (!s.fin || r.financier === s.fin); });
+  var dPer = dPool.filter(function(r) { return s.inMonths[r.month]; }), dTot = fidSum(dPer), byD = {}, dOrder = [];
+  dPer.forEach(function(r) { var d = r.dealer || 'Unknown'; if (!byD[d]) { byD[d] = []; dOrder.push(d); } byD[d].push(r); });
+  var dLast = {}, dPrev = {};
+  dPool.forEach(function(r) { var d = r.dealer || 'Unknown'; if (r.month === s.last) dLast[d] = (dLast[d] || 0) + r.cases; if (r.month === s.prev) dPrev[d] = (dPrev[d] || 0) + r.cases; });
+  c.dealerRank = dOrder.map(function(d) {
+    var rs = byD[d], n = fidSum(rs), l = dLast[d] || 0, pv = dPrev[d] || 0, f = {}, cities = {};
+    rs.forEach(function(r) { f[r.financier] = (f[r.financier] || 0) + r.cases; var ck = r.city + '|' + r.state; cities[ck] = (cities[ck] || 0) + r.cases; });
+    var fk = Object.keys(f).sort(function(a, b) { return f[b] - f[a] || a.localeCompare(b); }), ck2 = Object.keys(cities).sort(function(a, b) { return cities[b] - cities[a]; })[0].split('|');
+    return { dealer: d, cases: n, share: fidPct1(n, dTot), last: l, mom: s.last ? fidPct1(l - pv, pv) : null, city: ck2[0], state: ck2[1], financiers: fk.length, top: fk[0], topN: f[fk[0]] };
+  }).sort(function(a, b) { return b.cases - a.cases || a.dealer.localeCompare(b.dealer); }).map(function(r, i) { r.rank = i + 1; return r; });
   return c;
 }
 
@@ -13144,15 +13196,25 @@ function fidRender() {
   sel.innerHTML = '<option value="">All financiers</option>' + c.finList.map(function(f) { return '<option value="' + escHtml(f) + '">' + escHtml(f) + '</option>'; }).join('');
   sel.value = p.fin || '';
   if (sel.value !== (p.fin || '')) { p.fin = ''; sel.value = ''; c = _fid.c = fidCompute(); }
+  var dsel = document.getElementById('fidDealer'), dnote = document.getElementById('fidDealerNote');
+  if (!p.hasDealer) {
+    dsel.innerHTML = '<option value="">No dealer data yet</option>'; dsel.disabled = true; p.dealer = '';
+    dnote.style.display = ''; dnote.textContent = 'The saved data has no dealer names yet. An admin can upload the raw sales export again (“Upload new data”) to switch on the dealer view.';
+  } else {
+    dsel.disabled = false; dnote.style.display = 'none';
+    dsel.innerHTML = '<option value="">All dealers</option>' + c.dealerList.map(function(d) { return '<option value="' + escHtml(d) + '">' + escHtml(d) + '</option>'; }).join('');
+    dsel.value = p.dealer || '';
+    if (dsel.value !== (p.dealer || '')) { p.dealer = ''; dsel.value = ''; c = _fid.c = fidCompute(); }
+  }
   [['fidPeriodSeg', p.period], ['fidProductSeg', p.product]].forEach(function(x) {
     document.querySelectorAll('#' + x[0] + ' button').forEach(function(b) { b.classList.toggle('is-active', b.getAttribute('data-v') === x[1]); });
   });
-  document.getElementById('fidReset').style.display = (p.fin || p.period !== 'last12' || p.product) ? '' : 'none';
+  document.getElementById('fidReset').style.display = (p.fin || p.dealer || p.period !== 'last12' || p.product) ? '' : 'none';
   // summary and tiles
   var k = c.k, one = !!p.fin, pname = FID_PERIODS[p.period] || 'the period';
   var momCls = fidMomCls(k.mom);
   document.getElementById('fidSummary').innerHTML =
-    '<b>' + escHtml(one ? p.fin : 'All financiers together') + '</b> financed <b>' + fidFmt(k.cases) + '</b> Euler vehicles in ' +
+    '<b>' + escHtml(one ? p.fin : 'All financiers together') + '</b>' + (p.dealer ? ' at <b>' + escHtml(p.dealer) + '</b>' : '') + ' financed <b>' + fidFmt(k.cases) + '</b> Euler vehicles in ' +
     escHtml(pname + (k.from ? ' (' + fidMonthLong(k.from) + ' – ' + fidMonthLong(k.to) + ')' : '')) + ', across <b>' + fidFmt(k.states) + '</b> states and <b>' + fidFmt(k.cities) + '</b> cities.' +
     (k.lastLabel ? ' In ' + escHtml(k.lastLabel) + ', the last full month, that was <b>' + fidFmt(k.last) + '</b> cases (<b class="' + momCls + '">' + fidSigned(k.mom) + '</b> on the month before).' : '');
   var spark = '<div class="fid-spark" id="fidSpark"></div>';
@@ -13164,11 +13226,14 @@ function fidRender() {
       '<div class="fid-tile-foot"><span class="fid-chip ' + momCls + '">' + fidSigned(k.mom) + '</span> vs ' + escHtml(k.prevLabel || '—') + ' (' + fidFmt(k.prev) + ')</div></div>' +
     '<div class="fid-card"><div class="fid-tile-label">' + (one ? 'Share of financed cases' : 'Finance penetration') + '</div><div class="fid-tile-value">' + fidPctTxt(k.share) + '</div>' +
       '<div class="fid-tile-foot">' + (one ? 'of all Euler vehicles financed in the period' : 'of Euler vehicles invoiced were financed') + '</div></div>' +
-    '<div class="fid-card"><div class="fid-tile-label">Active states</div><div class="fid-tile-value">' + fidFmt(k.states) + '</div><div class="fid-tile-foot">with at least one case</div></div>' +
-    '<div class="fid-card"><div class="fid-tile-label">Active cities</div><div class="fid-tile-value">' + fidFmt(k.cities) + '</div><div class="fid-tile-foot">with at least one case</div></div>';
+    (p.dealer
+      ? '<div class="fid-card"><div class="fid-tile-label">Financiers used</div><div class="fid-tile-value">' + fidFmt(Object.keys(c.s.mine.reduce(function(o, r) { o[r.financier] = 1; return o; }, {})).length) + '</div><div class="fid-tile-foot">at this dealer in the period</div></div>' +
+        '<div class="fid-card"><div class="fid-tile-label">Location</div>' + (function() { var d = c.dealerRank.filter(function(r) { return r.dealer === p.dealer; })[0]; return d ? '<div class="fid-tile-value" style="font-size:18px;line-height:1.3;">' + escHtml(d.city) + '</div><div class="fid-tile-foot">' + escHtml(d.state) + '</div>' : '<div class="fid-tile-value">—</div><div class="fid-tile-foot">no cases in this view</div>'; })() + '</div>'
+      : '<div class="fid-card"><div class="fid-tile-label">Active states</div><div class="fid-tile-value">' + fidFmt(k.states) + '</div><div class="fid-tile-foot">with at least one case</div></div>' +
+        '<div class="fid-card"><div class="fid-tile-label">Active cities</div><div class="fid-tile-value">' + fidFmt(k.cities) + '</div><div class="fid-tile-foot">with at least one case</div></div>');
   document.getElementById('fidLegend').innerHTML = FID_PRODUCTS.map(function(pr, i) {
     return '<span><span class="fid-swatch" style="background:' + FID_COLORS[i] + '"></span>' + pr + '</span>'; }).join('');
-  fidDrawSpark(); fidDrawChart(); fidDrawMix(); fidDrawModels(); fidDrawStates(); fidDrawRank();
+  fidDrawSpark(); fidDrawChart(); fidDrawMix(); fidDrawModels(); fidDrawStates(); fidDrawRank(); fidDrawDealers();
 }
 
 function fidDrawSpark() {
@@ -13304,6 +13369,28 @@ function fidDrawRank() {
   box.innerHTML = h + '</tbody></table>' + (rows.length ? '' : '<p class="fid-empty">No financier matches that search.</p>');
 }
 
+function fidDrawDealers() {
+  var box = document.getElementById('fidDealerTable'), c = _fid.c, card = document.getElementById('fidDealerCard');
+  var sub = document.getElementById('fidDealerSub');
+  if (!_fid.hasDealer) { card.style.display = 'none'; return; }
+  card.style.display = '';
+  sub.textContent = 'Sold showroom, ranked by ' + (_fid.fin ? _fid.fin + ' ' : 'financed ') + 'cases in the period and product chosen above. Click a row to open that dealer; click it again to go back to all.';
+  if (!c.dealerRank.length) return fidEmpty(box);
+  var k = c.k, lastLbl = k.lastLabel ? k.lastLabel.replace(/ \d{2}(\d{2})$/, ' $1') : 'Last month', q = _fid.dquery;
+  var rows = q ? c.dealerRank.filter(function(r) { return (r.dealer + ' ' + r.city + ' ' + r.state).toLowerCase().indexOf(q) > -1; }) : c.dealerRank;
+  c.dealersShown = rows;
+  var max = Math.max(1, c.dealerRank[0].cases);
+  var h = '<table class="fid-table"><thead><tr><th>#</th><th class="fid-l fid-stick">Dealer</th><th class="fid-l">City</th><th class="fid-l">State</th><th>Cases</th><th>Share</th><th>' + escHtml(lastLbl) + '</th><th>MoM</th><th>Financiers</th><th class="fid-l">Top financier</th></tr></thead><tbody>';
+  rows.forEach(function(r, i) {
+    h += '<tr class="fid-click' + (r.dealer === _fid.dealer ? ' fid-selected' : '') + '" onclick="fidPickDealer(' + i + ')"><td class="fid-muted">' + r.rank + '</td><td class="fid-l fid-stick fid-strong">' + escHtml(r.dealer) + '</td>' +
+      '<td class="fid-l fid-muted">' + escHtml(r.city) + '</td><td class="fid-l fid-muted">' + escHtml(r.state) + '</td>' +
+      '<td><span class="fid-inbar" style="width:' + Math.max(2, r.cases / max * 60).toFixed(0) + 'px"></span>' + fidFmt(r.cases) + '</td><td>' + fidPctTxt(r.share) + '</td>' +
+      '<td' + (r.last ? '' : ' class="fid-zero"') + '>' + fidFmt(r.last) + '</td><td class="' + (r.mom == null ? 'fid-muted' : fidMomCls(r.mom)) + '">' + fidSigned(r.mom) + '</td>' +
+      '<td>' + fidFmt(r.financiers) + '</td><td class="fid-l">' + escHtml(r.top) + ' <span class="fid-muted">(' + fidFmt(r.topN) + ')</span></td></tr>';
+  });
+  box.innerHTML = h + '</tbody></table>' + (rows.length ? '' : '<p class="fid-empty">No dealer matches that search.</p>');
+}
+
 // ── Upload ───────────────────────────────────────────────
 var _fidFile = null, _fidBusy = false;
 function fidUpStatus(kind, text) { var e = document.getElementById('fidUpStatus'); e.className = 'fid-note' + (kind === 'error' ? ' fid-err' : kind === 'done' ? ' fid-ok' : ''); e.textContent = text || ''; }
@@ -13332,7 +13419,7 @@ async function fidUpload() {
     var table = await window.fdIngest.readFile(_fidFile);
     fidUpStatus('working', 'Cleaning names and counting cases…');
     var out = window.fdIngest.clean(table, _fidFile.name);
-    var cols = ['month', 'financier', 'financed', 'product', 'model', 'state', 'city', 'cases', 'complete'];
+    var cols = ['month', 'financier', 'financed', 'product', 'model', 'state', 'city', 'dealer', 'cases', 'complete'];
     var arr = out.rows.map(function(r) { return cols.map(function(cn) { return r[cn]; }); });
     var meta = {};
     out.meta.forEach(function(m) { if (m.type !== 'code') meta[m.label] = m.value; });
@@ -13344,9 +13431,12 @@ async function fidUpload() {
     }
     _fid.rows = null; await fidLoad(true);
     document.getElementById('fidFile').value = ''; _fidFile = null; document.getElementById('fidFileInfo').textContent = '';
-    fidUpStatus('done', 'Done. The dashboard now uses ' + out.meta.filter(function(m) { return m.label === 'Input'; })[0].value + ', with invoices up to ' + out.summary.latest + '.');
+    var sm = out.summary, dn = !sm.dealerHeader ? ' No dealer column was found, so the dealer view stays off.' : sm.dealers ? ' Dealers: ' + sm.dealers + ' showrooms, read from “' + sm.dealerHeader + '”' + (sm.dealerFrom === 'column X' ? ' (column X; its header is not named “sold showroom”, so check this is the right column)' : '') + '.' : ' The dealer column “' + sm.dealerHeader + '” was empty.';
+    fidUpStatus('done', 'Done. The dashboard now uses ' + out.meta.filter(function(m) { return m.label === 'Input'; })[0].value + ', with invoices up to ' + sm.latest + '.' + dn);
   } catch (e) {
     var msg = (e && e.message) || 'The upload failed. Try again.';
+    if (e && e.serverMessage) msg = e.serverMessage + ' (error ' + e.status + ').';
+    if (e && e.status === 400 && /Each row needs/.test(e.serverMessage || '')) msg += ' The server is still on the older version. Deploy the updated vf_app (routes.py and sheets.py) and upload again.';
     fidUpStatus('error', msg);
   } finally { _fidBusy = false; document.getElementById('fidUpBtn').disabled = false; }
 }
