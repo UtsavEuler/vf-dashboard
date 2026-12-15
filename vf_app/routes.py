@@ -7,6 +7,7 @@ public-embed deployment.
 
 import datetime
 import hmac
+import json
 import logging
 import os
 import re
@@ -718,6 +719,78 @@ def create_app(config=None, adapter=None):
             return jsonify({"ok": True, "members": _t_members(rows)})
         except Exception:
             _structured_log("/api/team_signin", "read", "team_members", "error", started)
+            raise
+
+    # ── FI Dashboard data ─────────────────────────────────────────────────
+    # Case counts (month / financier / financed / product / model / state / city / cases / complete), no customer
+    # details. Anyone can read them; replacing them needs the admin password. Until the first upload the page shows the
+    # copy shipped in data/fi_cases_seed.json. Rows travel as arrays in the order of FI_CASES_HEADERS to keep ~10,000
+    # rows small, and an upload is sent in parts so each request stays under the body-size limit.
+    FI_CASES_SEED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "fi_cases_seed.json")
+    FI_CASES_MAX_PART_ROWS = 4000
+
+    def _fi_seed():
+        try:
+            with open(FI_CASES_SEED, encoding="utf-8") as fh:
+                return json.load(fh)
+        except (OSError, ValueError):
+            return None
+
+    @app.route("/api/fi_cases", methods=["GET"])
+    def fi_cases():
+        started = time.monotonic()
+        try:
+            ad = _adapter()
+            rows = ad.read("fi_cases")
+            cols = sheets.FI_CASES_HEADERS
+            if rows:
+                meta_rows = ad.read("fi_cases_meta")
+                meta = {str(r.get("label", "")): str(r.get("value", "")) for r in meta_rows if r.get("label")}
+                out = {"ok": True, "source": "sheet", "columns": cols,
+                       "rows": [[r.get(c, "") for c in cols] for r in rows], "meta": meta}
+            else:
+                seed = _fi_seed()
+                out = {"ok": True, "source": "seed" if seed else "empty", "columns": cols,
+                       "rows": (seed or {}).get("rows", []), "meta": (seed or {}).get("meta", {})}
+            _structured_log("/api/fi_cases", "read", "fi_cases", "ok", started)
+            return jsonify(out)
+        except Exception:
+            _structured_log("/api/fi_cases", "read", "fi_cases", "error", started)
+            raise
+
+    @app.route("/api/fi_cases_save", methods=["POST"])
+    def fi_cases_save():
+        started = time.monotonic()
+        body = _json_body()
+        _require(body, "password")
+        try:
+            ad = _adapter()
+            denied = _t_denied(ad, body)
+            if denied:
+                return _t_refuse("/api/fi_cases_save", "write", started, denied)
+            part, parts, rows = body.get("part"), body.get("parts"), body.get("rows")
+            if (not isinstance(part, int) or not isinstance(parts, int) or isinstance(part, bool)
+                    or parts < 1 or not 0 <= part < parts or not isinstance(rows, list)):
+                raise ValidationError("part, parts and rows are required")
+            if len(rows) > FI_CASES_MAX_PART_ROWS:
+                raise ValidationError("Too many rows in one part")
+            cols = sheets.FI_CASES_HEADERS
+            records = []
+            for r in rows:
+                if not isinstance(r, list) or len(r) != len(cols):
+                    raise ValidationError("Each row needs %d values" % len(cols))
+                records.append(dict(zip(cols, r)))
+            if part == 0:
+                ad.replace_all("fi_cases", records)
+            elif records:
+                ad.append_rows("fi_cases", records)
+            if part == parts - 1:
+                meta = body.get("meta") if isinstance(body.get("meta"), dict) else {}
+                ad.replace_all("fi_cases_meta", [{"label": str(k), "value": str(v)} for k, v in meta.items()])
+            _structured_log("/api/fi_cases_save", "write", "fi_cases", "ok", started)
+            return jsonify({"ok": True, "saved": len(records), "part": part, "parts": parts})
+        except Exception:
+            _structured_log("/api/fi_cases_save", "write", "fi_cases", "error", started)
             raise
 
     def _t_cycle(rows, member_id, new_parent_id):

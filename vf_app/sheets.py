@@ -66,6 +66,11 @@ WORKSHEETS = {
     # earlier version must have its header fixed by hand (or be deleted so it is
     # re-created). diagnose_taif_sheets.py checks all three TA/IF tabs.
     "taif_mapping": "TAIF_Mapping",
+    # FI Dashboard: vehicle-sale case counts by month / financier / product / model / state / city (no customer details),
+    # prepared in the browser from the raw sales export. Served only by the explicit /api/fi_cases handlers in routes.py
+    # (about 10,000 rows, so deliberately not part of the bootstrap load), written only with the admin password.
+    "fi_cases": "FI_Cases",
+    "fi_cases_meta": "FI_Cases_Meta",
 }
 
 # DP/IRR column orders. Order matters: it is the on-sheet column order and the
@@ -100,6 +105,9 @@ TEAM_MEMBER_HEADERS = ["memberId", "name", "role", "reportsTo", "email", "mobile
 # hash; to change it, just type a new one into the "password" cell again.
 TEAM_ADMIN_HEADERS = ["username", "password", "passwordHash", "salt", "updatedAt"]
 TEAM_ADMIN_PBKDF2_ROUNDS = 200_000
+# FI Dashboard data. complete = 0 marks a month still in progress; financed = 1 when a real financier is named.
+FI_CASES_HEADERS = ["month", "financier", "financed", "product", "model", "state", "city", "cases", "complete"]
+FI_CASES_META_HEADERS = ["label", "value"]
 
 
 def hash_team_admin_password(password, salt_hex):
@@ -140,6 +148,8 @@ AUTO_CREATE_HEADERS = {
     "taif_partners": TAIF_PARTNER_HEADERS,
     "taif_dealers": TAIF_DEALER_HEADERS,
     "taif_mapping": TAIF_MAPPING_HEADERS,
+    "fi_cases": FI_CASES_HEADERS,
+    "fi_cases_meta": FI_CASES_META_HEADERS,
 }
 
 # Composite match keys per resource, exactly as the original server.py used them.
@@ -169,7 +179,8 @@ MATCH_KEYS = {
 }
 
 # Aliases that support each verb (mirrors server.py exactly).
-READ_ALIASES = [a for a in WORKSHEETS.keys() if a not in ("dpirr_users", "team_members", "team_admin")]
+READ_ALIASES = [a for a in WORKSHEETS.keys()
+                if a not in ("dpirr_users", "team_members", "team_admin", "fi_cases", "fi_cases_meta")]
 # team_members and team_admin are absent too: the Team view is private, so its rows are only ever served, after the admin
 # password has been checked, by the explicit /api/team_* handlers in routes.py.
 # dpirr_users is deliberately absent from READ_ALIASES: routes.py owns an
@@ -637,6 +648,10 @@ class GoogleSheetsAdapter:
             grid = [list(headers)] + [[str(r.get(h, "")) for h in headers]
                                       for r in rows]
             worksheet.clear()
+            # A freshly created tab is 1000 rows tall; make room before writing a long table.
+            have = getattr(worksheet, "row_count", 0)
+            if isinstance(have, int) and have and len(grid) > have:
+                worksheet.resize(rows=len(grid) + 20)
             worksheet.update(range_name="A1", values=grid)
             return len(rows)
 
