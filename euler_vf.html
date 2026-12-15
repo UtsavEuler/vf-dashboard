@@ -12286,7 +12286,7 @@ function renderDmTeam() {
       });
     });
     statesHtml = '<div class="tv-states"><div class="tv-states-h" onclick="tvSet(\'statesOpen\', ' + (!_tv.statesOpen) + ')"><b>States managed by each VF RM and their VF POCs</b> <span title="A dashed state is also covered by another RM (on a POC row: by another POC of the same RM). Hover a state to see who.">number = dealers in scope · dashed = shared state</span>' +
-      (_tv.statesOpen && pocTotal ? '<span class="tv-link" style="margin-left:auto;" onclick="tvSmAll(' + (closedCount === 0 ? 'false' : 'true') + ', event)">' + (closedCount === 0 ? '⊟ Collapse all POCs' : '⊞ Expand all POCs') + '</span>' : '') +
+      (_tv.statesOpen && pocTotal ? '<span class="tv-link" style="margin-left:auto;" onclick="tvSmAll(' + (closedCount === 0 ? 'true' : 'false') + ', event)">' + (closedCount === 0 ? '⊟ Collapse all POCs' : '⊞ Expand all POCs') + '</span>' : '') +
       '<span class="tv-link" style="margin-left:' + (_tv.statesOpen && pocTotal ? '8px' : 'auto') + ';">' + (_tv.statesOpen ? '▾ Hide' : '▸ Show') + '</span></div>' +
       (_tv.statesOpen ? '<div style="overflow-x:auto;"><table class="tv-sm"><thead><tr><th>VF RM › VF POC</th><th class="tv-n">States</th><th class="tv-n">Dealers</th><th>States managed (dealers)</th></tr></thead><tbody>' + smRows + '</tbody></table></div>' : '') + '</div>';
   }
@@ -12316,14 +12316,14 @@ function renderDmTeam() {
         '<td class="tv-n"><b>' + s.n + '</b></td>' +
         '<td class="tv-share"><div class="tv-bar"><i style="width:' + Math.max(2, Math.round(s.n * 100 / rootMax)) + '%"></i></div><span>' + pct + '%</span></td>' +
         cell(s.states, tvApplicable('state', levels, n.level)) + cell(s.locs, tvApplicable('loc', levels, n.level)) +
-        cell(s.rms, tvApplicable('rm', levels, n.level)) + cell(s.pocs, tvApplicable('poc', levels, n.level)) +
+        (_tv.lens === 'rm' ? '' : cell(s.rms, tvApplicable('rm', levels, n.level))) + cell(s.pocs, tvApplicable('poc', levels, n.level)) +
         '<td class="tv-n">' + s.dodo + '</td><td class="tv-n">' + s.coco + '</td></tr>';
       if (open) {
         if (n.children.length) out += nodeRows(n.children, n.level + 1);
         else out += n.rows.slice().sort(function(a, b){ return tvDealerLabel(a.d).localeCompare(tvDealerLabel(b.d)); }).map(function(r) {
           var ctx = (_tv.lens === 'geo') ? '<span class="tv-ctx">RM: ' + escHtml(r.rm) + ' · POC: ' + escHtml(r.poc) + '</span>' : '<span class="tv-ctx">' + escHtml(r.status) + '</span>';
           return '<tr class="tv-row tv-leaf"><td style="padding-left:' + (12 + (n.level + 1) * 24) + 'px;"><span class="tv-caret"></span><span class="tv-tag t-dealer">DEALER</span><span class="tv-name">' + escHtml(tvDealerLabel(r.d)) + '</span>' + ctx + '</td>' +
-            '<td class="tv-n">1</td><td></td><td></td><td></td><td></td><td></td><td class="tv-n">' + (r.type.toUpperCase() === 'DODO' ? 1 : 0) + '</td><td class="tv-n">' + (r.type.toUpperCase() === 'COCO' ? 1 : 0) + '</td>' +
+            '<td class="tv-n">1</td><td></td><td></td><td></td><td></td>' + (_tv.lens === 'rm' ? '' : '<td></td>') + '<td class="tv-n">' + (r.type.toUpperCase() === 'DODO' ? 1 : 0) + '</td><td class="tv-n">' + (r.type.toUpperCase() === 'COCO' ? 1 : 0) + '</td>' +
             '</tr>';
         }).join('');
       }
@@ -12332,7 +12332,7 @@ function renderDmTeam() {
   }
   var table = !total
     ? '<div class="empty-state"><div class="empty-icon">🧭</div><div>No dealers match the current scope.</div></div>'
-    : '<div class="tv-wrap"><table class="dealer-table tv-table"><thead><tr><th>' + (_tv.lens === 'rm' ? 'VF RM › VF POC › State › Location › Dealer' : 'Zone › State › Location › Dealer') + '</th><th class="tv-n">Dealers</th><th>Share of scope</th><th class="tv-n">States</th><th class="tv-n">Locations</th><th class="tv-n">VF RMs</th><th class="tv-n">VF POCs</th><th class="tv-n">DODO</th><th class="tv-n">COCO</th></tr></thead><tbody>' + nodeRows(tree, 0) + '</tbody></table></div>';
+    : '<div class="tv-wrap"><table class="dealer-table tv-table"><thead><tr><th>' + (_tv.lens === 'rm' ? 'VF RM › VF POC › State › Location › Dealer' : 'Zone › State › Location › Dealer') + '</th><th class="tv-n">Dealers</th><th>Share of scope</th><th class="tv-n">States</th><th class="tv-n">Locations</th>' + (_tv.lens === 'rm' ? '' : '<th class="tv-n">VF RMs</th>') + '<th class="tv-n">VF POCs</th><th class="tv-n">DODO</th><th class="tv-n">COCO</th></tr></thead><tbody>' + nodeRows(tree, 0) + '</tbody></table></div>';
   wrap.innerHTML = kpis + bar + gapHtml + statesHtml + table;
   if (hadFocus) { var i = document.getElementById('tvSearch'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
 }
