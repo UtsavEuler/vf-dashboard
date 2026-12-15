@@ -750,7 +750,8 @@ def create_app(config=None, adapter=None):
                        "rows": [[r.get(c, "") for c in cols] for r in rows], "meta": meta}
             else:
                 seed = _fi_seed()
-                out = {"ok": True, "source": "seed" if seed else "empty", "columns": cols,
+                out = {"ok": True, "source": "seed" if seed else "empty",
+                       "columns": (seed or {}).get("columns", cols),
                        "rows": (seed or {}).get("rows", []), "meta": (seed or {}).get("meta", {})}
             _structured_log("/api/fi_cases", "read", "fi_cases", "ok", started)
             return jsonify(out)
@@ -781,6 +782,9 @@ def create_app(config=None, adapter=None):
                     raise ValidationError("Each row needs %d values" % len(cols))
                 records.append(dict(zip(cols, r)))
             if part == 0:
+                ensure = getattr(ad, "ensure_headers", None)
+                if ensure:
+                    ensure("fi_cases", cols)
                 ad.replace_all("fi_cases", records)
             elif records:
                 ad.append_rows("fi_cases", records)

@@ -106,7 +106,7 @@ TEAM_MEMBER_HEADERS = ["memberId", "name", "role", "reportsTo", "email", "mobile
 TEAM_ADMIN_HEADERS = ["username", "password", "passwordHash", "salt", "updatedAt"]
 TEAM_ADMIN_PBKDF2_ROUNDS = 200_000
 # FI Dashboard data. complete = 0 marks a month still in progress; financed = 1 when a real financier is named.
-FI_CASES_HEADERS = ["month", "financier", "financed", "product", "model", "state", "city", "cases", "complete"]
+FI_CASES_HEADERS = ["month", "financier", "financed", "product", "model", "state", "city", "dealer", "cases", "complete"]
 FI_CASES_META_HEADERS = ["label", "value"]
 
 
@@ -635,6 +635,22 @@ class GoogleSheetsAdapter:
             if grid:
                 worksheet.append_rows(grid)
             return len(grid)
+
+        return call_google(_do)
+
+    def ensure_headers(self, alias, wanted):
+        """Add any of `wanted` that the worksheet's header row lacks, at the end of the row.
+        replace_all/append_rows follow the on-sheet header row, so a tab created before a column
+        existed would otherwise silently drop that column. A blank tab is left to the usual auto-create."""
+        worksheet = self._ws_for(alias)
+
+        def _do():
+            existing = worksheet.row_values(1)
+            missing = [h for h in wanted if h not in existing]
+            if not existing or not missing:
+                return []
+            worksheet.update(range_name="A1", values=[list(existing) + missing])
+            return missing
 
         return call_google(_do)
 
