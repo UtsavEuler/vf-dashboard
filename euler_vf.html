@@ -727,6 +727,9 @@
   .fid-seg button { font: inherit; font-size: 12px; border: 0; background: transparent; color: var(--text-muted); padding: 6px 11px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
   .fid-seg button:hover { color: var(--text); }
   .fid-seg button.is-active { background: var(--accent); color: #fff; }
+  .fid-caret { display: inline-block; width: 12px; color: var(--text-muted); }
+  .fid-table tr.fid-subrow td { background: rgba(255,255,255,0.025); font-size: 12px; }
+  .fid-table tr.fid-subrow td.fid-indent { padding-left: 30px; }
   .fid-link { font: inherit; font-size: 12px; background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .fid-note { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
   .fid-note.fid-err { color: var(--flag); }
@@ -974,7 +977,11 @@
     </div>
 
     <section class="fid-card">
-      <div class="fid-head"><div><div class="fid-h2">Cases by model and month</div><div class="fid-sub">Turbo and Storm separately, all HiLoad models as 3WC and all HiRange and HiCity models as 3WP. Darker cells have more cases; scroll sideways for earlier months.</div></div></div>
+      <div class="fid-head"><div><div class="fid-h2" id="fidMViewTitle">Cases by model and month</div><div class="fid-sub" id="fidMViewSub"></div></div>
+        <div class="fid-seg" id="fidMViewSeg" role="group" aria-label="Break the months down by">
+          <button type="button" class="is-active" data-v="model" onclick="fidMView('model')">By model</button>
+          <button type="button" data-v="state" onclick="fidMView('state')">By state</button>
+        </div></div>
       <div class="fid-tablewrap" id="fidModelTable"></div>
     </section>
 
@@ -13008,7 +13015,7 @@ var FID_PRODUCTS = ['4WC', '3WC', '3WP'];
 var FID_COLORS = ['#818cf8', '#34d399', '#fbbf24'];
 var FID_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 var FID_PERIODS = { last12: 'the last 12 months', fy27: 'FY27', fy26: 'FY26', fy25: 'FY25', fy24: 'FY24', all: 'all months' };
-var _fid = { rows: null, meta: {}, source: '', loading: false, error: '', period: 'last12', product: '', fin: '', dealer: '', query: '', dquery: '', open: {}, c: null, hasDealer: false };
+var _fid = { rows: null, meta: {}, source: '', loading: false, error: '', period: 'last12', product: '', fin: '', dealer: '', query: '', dquery: '', open: {}, mview: 'model', smOpen: {}, c: null, hasDealer: false };
 
 function fidMonthShort(m) { return FID_MON[+m.slice(5, 7) - 1] + ' ' + m.slice(2, 4); }
 function fidMonthLong(m) { return FID_MON[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4); }
@@ -13317,7 +13324,73 @@ function fidDrawMix() {
 
 function fidEmpty(box, msg) { box.innerHTML = '<p class="fid-empty">' + (msg || 'No financed cases for this selection.') + '</p>'; }
 
+function fidMView(v) { _fid.mview = v === 'state' ? 'state' : 'model'; fidDrawModels(); }
+function fidSmToggle(i) { var st = _fid.c.stateMonthRows[i].state; if (_fid.smOpen[st]) delete _fid.smOpen[st]; else _fid.smOpen[st] = 1; fidDrawStateMonths(); }
+function fidSmAll(open) { _fid.smOpen = {}; if (open) _fid.c.stateMonthRows.forEach(function(r) { if (r.cities.length > 1) _fid.smOpen[r.state] = 1; }); fidDrawStateMonths(); }
+
+// Every state (and its cities) month by month, for the same selection as the rest of the page.
+function fidStateMonths() {
+  var c = _fid.c, months = c.monthly.map(function(m) { return m.month; }), by = {}, order = [];
+  c.s.mine.forEach(function(r) {
+    var st = by[r.state];
+    if (!st) { st = by[r.state] = { state: r.state, total: 0, cityMap: {} }; order.push(r.state); months.forEach(function(m) { st[m] = 0; }); }
+    st[r.month] = (st[r.month] || 0) + r.cases; st.total += r.cases;
+    var ct = st.cityMap[r.city];
+    if (!ct) { ct = st.cityMap[r.city] = { city: r.city, total: 0 }; months.forEach(function(m) { ct[m] = 0; }); }
+    ct[r.month] = (ct[r.month] || 0) + r.cases; ct.total += r.cases;
+  });
+  var all = c.k.cases;
+  return order.map(function(n) {
+    var st = by[n]; st.share = fidPct1(st.total, all);
+    st.cities = Object.keys(st.cityMap).map(function(k) { return st.cityMap[k]; }).sort(function(a, b) { return b.total - a.total || a.city.localeCompare(b.city); });
+    delete st.cityMap; return st;
+  }).sort(function(a, b) {
+    if ((a.state === 'Unknown') !== (b.state === 'Unknown')) return a.state === 'Unknown' ? 1 : -1;
+    return b.total - a.total || a.state.localeCompare(b.state);
+  });
+}
+
+function fidDrawStateMonths() {
+  var box = document.getElementById('fidModelTable'), c = _fid.c, months = c.monthly, rows = c.stateMonthRows;
+  var keep = box.scrollLeft, atEnd = box.scrollLeft + box.clientWidth >= box.scrollWidth - 4;
+  var max = 1; rows.forEach(function(r) { months.forEach(function(m) { if (r[m.month] > max) max = r[m.month]; }); });
+  var anyOpenable = rows.some(function(r) { return r.cities.length > 1; }), nOpen = rows.filter(function(r) { return _fid.smOpen[r.state]; }).length;
+  var tot = {}; months.forEach(function(m) { tot[m.month] = 0; });
+  var cell = function(v, strong, heat) { return '<td' + (v ? '' : ' class="fid-zero"') + (v && heat ? ' style="background:rgba(129,140,248,' + (0.06 + 0.5 * v / max).toFixed(2) + ')"' : '') + '>' + (strong && v ? '<b>' + fidFmt(v) + '</b>' : fidFmt(v)) + '</td>'; };
+  var h = '<table class="fid-table"><thead><tr><th class="fid-l fid-stick">State</th><th class="fid-l">Cities</th>' +
+    months.map(function(m) { return '<th>' + fidMonthShort(m.month) + (m.partial ? '*' : '') + '</th>'; }).join('') + '<th>Total</th><th>Share</th></tr></thead><tbody>';
+  rows.forEach(function(r, i) {
+    var open = !!_fid.smOpen[r.state], can = r.cities.length > 1;
+    months.forEach(function(m) { tot[m.month] += r[m.month]; });
+    h += '<tr' + (can ? ' class="fid-click" onclick="fidSmToggle(' + i + ')"' : '') + '><td class="fid-l fid-stick fid-strong">' + (can ? '<span class="fid-caret">' + (open ? '▾' : '▸') + '</span> ' : '<span class="fid-caret fid-caret-off"></span> ') + escHtml(r.state) + '</td>' +
+      '<td class="fid-l fid-muted">' + (r.state === 'Unknown' ? '—' : fidFmt(r.cities.filter(function(x) { return x.city !== 'Unknown'; }).length)) + '</td>';
+    months.forEach(function(m) { h += cell(r[m.month], false, true); });
+    h += '<td class="fid-strong">' + fidFmt(r.total) + '</td><td>' + fidPctTxt(r.share) + '</td></tr>';
+    if (open) r.cities.forEach(function(ct) {
+      h += '<tr class="fid-subrow"><td class="fid-l fid-stick fid-muted fid-indent">' + escHtml(ct.city) + '</td><td class="fid-l"></td>';
+      months.forEach(function(m) { h += cell(ct[m.month], false, false); });
+      h += '<td>' + fidFmt(ct.total) + '</td><td class="fid-muted">' + fidPctTxt(fidPct1(ct.total, c.k.cases)) + '</td></tr>';
+    });
+  });
+  h += '<tr class="fid-total"><td class="fid-l fid-stick">All states</td><td class="fid-l"></td>' + months.map(function(m) { return '<td>' + fidFmt(tot[m.month]) + '</td>'; }).join('') +
+    '<td class="fid-strong">' + fidFmt(c.k.cases) + '</td><td>' + (c.k.cases ? '100.0%' : '—') + '</td></tr></tbody></table>';
+  box.innerHTML = h;
+  box.scrollLeft = atEnd ? box.scrollWidth : keep;
+  var sub = document.getElementById('fidMViewSub');
+  sub.innerHTML = 'Every state with cases, busiest first. Darker cells have more cases; scroll sideways for earlier months.' +
+    (anyOpenable ? ' Click a state to see its cities, or <button class="fid-link" onclick="fidSmAll(' + (nOpen === 0 ? 'true' : 'false') + ')">' + (nOpen === 0 ? 'show all cities' : 'hide all cities') + '</button>.' : '');
+}
+
 function fidDrawModels() {
+  var seg = document.getElementById('fidMViewSeg'), byState = _fid.mview === 'state';
+  seg.querySelectorAll('button').forEach(function(b) { b.classList.toggle('is-active', b.getAttribute('data-v') === _fid.mview); });
+  document.getElementById('fidMViewTitle').textContent = byState ? 'Cases by state and month' : 'Cases by model and month';
+  if (byState) {
+    _fid.c.stateMonthRows = fidStateMonths();
+    if (!_fid.c.stateMonthRows.length) { document.getElementById('fidMViewSub').textContent = ''; return fidEmpty(document.getElementById('fidModelTable')); }
+    return fidDrawStateMonths();
+  }
+  document.getElementById('fidMViewSub').textContent = 'Turbo and Storm separately, all HiLoad models as 3WC and all HiRange and HiCity models as 3WP. Darker cells have more cases; scroll sideways for earlier months.';
   var box = document.getElementById('fidModelTable'), data = _fid.c.byModel, months = _fid.c.monthly;
   if (!data.length) return fidEmpty(box);
   var models = data.filter(function(r) { return r.model !== 'All models'; });
