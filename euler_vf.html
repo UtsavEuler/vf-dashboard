@@ -727,6 +727,20 @@
   .fid-seg button { font: inherit; font-size: 12px; border: 0; background: transparent; color: var(--text-muted); padding: 6px 11px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
   .fid-seg button:hover { color: var(--text); }
   .fid-seg button.is-active { background: var(--accent); color: #fff; }
+  .fid-wsbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: -4px 0 12px; }
+  .fid-wsbar .fid-wslabel { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); margin-right: -8px; }
+  .fid-wsbar label { font-size: 12px; color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  .fid-table td.fid-ws { line-height: 1.25; }
+  .fid-table td.fid-ws small { display: block; font-size: 10.5px; color: var(--text-muted); font-weight: 400; }
+  .fid-table td.fid-ws.fid-low { opacity: .55; font-style: italic; }
+  .fid-note { margin: 10px 2px 0; font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+  .fid-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text); background: var(--bg); border: 1px solid var(--accent); border-radius: 999px; padding: 3px 4px 3px 12px; }
+  .fid-chip-x { font: inherit; font-size: 11px; color: var(--text-muted); background: transparent; border: 0; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; line-height: 1; }
+  .fid-chip-x:hover { color: var(--text); background: rgba(255,255,255,0.08); }
+  .fid-seg button:disabled { opacity: .4; cursor: not-allowed; }
+  .fid-wschips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .fid-wschips button { font: inherit; font-size: 12px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+  .fid-wschips button:hover { border-color: var(--accent); color: var(--accent); }
   .fid-caret { display: inline-block; width: 12px; color: var(--text-muted); }
   .fid-table tr.fid-subrow td { background: rgba(255,255,255,0.025); font-size: 12px; }
   .fid-table tr.fid-subrow td.fid-indent { padding-left: 30px; }
@@ -983,6 +997,18 @@
           <button type="button" data-v="state" onclick="fidMView('state')">By state</button>
         </div></div>
       <div class="fid-tablewrap" id="fidModelTable"></div>
+    </section>
+
+    <section class="fid-card" id="fidWalletCard">
+      <div class="fid-head"><div><div class="fid-h2" id="fidWsTitle">Wallet share by month</div><div class="fid-sub" id="fidWsSub"></div></div>
+        <div class="fid-seg" id="fidWsViewSeg" role="group" aria-label="Wallet share by">
+          <button type="button" class="is-active" data-v="all" onclick="fidWsSet('wsView','all')">All financiers</button>
+          <button type="button" data-v="product" onclick="fidWsSet('wsView','product')">By product</button>
+          <button type="button" data-v="state" onclick="fidWsSet('wsView','state')">By state</button>
+        </div></div>
+      <div class="fid-wsbar" id="fidWsBar"></div>
+      <div class="fid-tablewrap" id="fidWsTable"></div>
+      <p class="fid-note" id="fidWsFoot"></p>
     </section>
 
     <section class="fid-card">
@@ -13015,7 +13041,7 @@ var FID_PRODUCTS = ['4WC', '3WC', '3WP'];
 var FID_COLORS = ['#818cf8', '#34d399', '#fbbf24'];
 var FID_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 var FID_PERIODS = { last12: 'the last 12 months', fy27: 'FY27', fy26: 'FY26', fy25: 'FY25', fy24: 'FY24', all: 'all months' };
-var _fid = { rows: null, meta: {}, source: '', loading: false, error: '', period: 'last12', product: '', fin: '', dealer: '', query: '', dquery: '', open: {}, mview: 'model', smOpen: {}, c: null, hasDealer: false };
+var _fid = { rows: null, meta: {}, source: '', loading: false, error: '', period: 'last12', product: '', fin: '', dealer: '', query: '', dquery: '', open: {}, mview: 'model', smOpen: {}, wsView: 'all', wsLastFin: '', wsProd: '', wsCounts: { product: true, state: false }, wsAll: false, wsList: [], c: null, hasDealer: false };
 
 function fidMonthShort(m) { return FID_MON[+m.slice(5, 7) - 1] + ' ' + m.slice(2, 4); }
 function fidMonthLong(m) { return FID_MON[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4); }
@@ -13240,7 +13266,7 @@ function fidRender() {
         '<div class="fid-card"><div class="fid-tile-label">Active cities</div><div class="fid-tile-value">' + fidFmt(k.cities) + '</div><div class="fid-tile-foot">with at least one case</div></div>');
   document.getElementById('fidLegend').innerHTML = FID_PRODUCTS.map(function(pr, i) {
     return '<span><span class="fid-swatch" style="background:' + FID_COLORS[i] + '"></span>' + pr + '</span>'; }).join('');
-  fidDrawSpark(); fidDrawChart(); fidDrawMix(); fidDrawModels(); fidDrawStates(); fidDrawRank(); fidDrawDealers();
+  fidDrawSpark(); fidDrawChart(); fidDrawMix(); fidDrawModels(); fidDrawStates(); fidDrawRank(); fidDrawDealers(); fidDrawWallet();
 }
 
 function fidDrawSpark() {
@@ -13323,6 +13349,117 @@ function fidDrawMix() {
 }
 
 function fidEmpty(box, msg) { box.innerHTML = '<p class="fid-empty">' + (msg || 'No financed cases for this selection.') + '</p>'; }
+
+// ── Wallet share: a financier's cases as a % of every financed case, month by month ──
+function fidWsSet(k, v) { _fid[k] = v; fidDrawWallet(); }
+function fidWsClear() { _fid.fin = ''; fidRender(); }
+function fidWsPick(i) { var f = _fid.wsList[i]; if (f) { _fid.fin = f; fidRender(); } }
+function fidWsCounts(on) { _fid.wsCounts[_fid.wsView] = !!on; fidDrawWallet(); }
+function fidWsMore() { _fid.wsAll = !_fid.wsAll; fidDrawWallet(); }
+
+function fidDrawWallet() {
+  var c = _fid.c, s = c.s, months = c.monthly, box = document.getElementById('fidWsTable'), bar = document.getElementById('fidWsBar');
+  var fin = _fid.fin, prod = _fid.wsProd;
+  // picking a financier opens its own view; clearing it goes back to the all-financier view
+  if (_fid.wsLastFin !== fin) { _fid.wsView = fin ? (_fid.wsView === 'all' ? 'product' : _fid.wsView) : 'all'; _fid.wsLastFin = fin; }
+  if (!fin) _fid.wsView = 'all';
+  var view = _fid.wsView, counts = !!_fid.wsCounts[view];
+  document.querySelectorAll('#fidWsViewSeg button').forEach(function(b) {
+    var v = b.getAttribute('data-v'); b.classList.toggle('is-active', v === view);
+    b.disabled = !fin && v !== 'all'; b.title = b.disabled ? 'Pick a financier first' : '';
+  });
+  var title = document.getElementById('fidWsTitle'), sub = document.getElementById('fidWsSub'), foot = document.getElementById('fidWsFoot');
+  var where = _fid.dealer ? ' at ' + _fid.dealer : '';
+  // every financed case in the period (all financiers); the Product filter above is ignored here on purpose
+  var base = _fid.rows.filter(function(r) { return r.financed === 1 && s.inMonths[r.month] && (!_fid.dealer || r.dealer === _fid.dealer); });
+  var needsProd = view !== 'product';
+  var h = '';
+  if (needsProd) {
+    h += '<span class="fid-wslabel">Product</span><div class="fid-seg" role="group" aria-label="Product class">' +
+      [['', 'Overall'], ['4WC', '4WC'], ['3WC', '3WC'], ['3WP', '3WP']].map(function(o) { return '<button type="button" class="' + (prod === o[0] ? 'is-active' : '') + '" onclick="fidWsSet(\'wsProd\',\'' + o[0] + '\')">' + o[1] + '</button>'; }).join('') + '</div>';
+  }
+  if (fin) h += '<span class="fid-wslabel" style="margin-right:0">Financier</span><span class="fid-chip">' + escHtml(fin) + ' <button type="button" class="fid-chip-x" title="Clear the financier filter (also clears it for the rest of the page)" onclick="fidWsClear()">✕</button></span>';
+  h += '<label><input type="checkbox" ' + (counts ? 'checked ' : '') + 'onchange="fidWsCounts(this.checked)"> Show case counts</label>';
+  bar.innerHTML = h;
+  var pr = prod ? base.filter(function(r) { return r.product === prod; }) : base;
+  var heat = function(pct, max) { return pct ? ' style="background:rgba(129,140,248,' + Math.min(0.62, 0.07 + 0.55 * pct / Math.max(max, 1)).toFixed(2) + ')"' : ''; };
+  var LOW = 5;
+  var cell = function(num, den, max, strong) {
+    if (!den) return '<td class="fid-zero fid-ws">–</td>';
+    var pct = num / den * 100;
+    return '<td class="fid-ws' + (den < LOW && !strong ? ' fid-low' : '') + '"' + (strong ? '' : heat(pct, max)) + ' title="' + fidFmt(num) + ' of ' + fidFmt(den) + ' financed cases">' +
+      (strong ? '<b>' + fidPctTxt(pct) + '</b>' : fidPctTxt(pct)) + (counts ? '<small>' + fidFmt(num) + ' / ' + fidFmt(den) + '</small>' : '') + '</td>';
+  };
+  var head = function(first, extra) {
+    return '<table class="fid-table"><thead><tr><th class="fid-l fid-stick">' + first + '</th>' + months.map(function(m) { return '<th>' + fidMonthShort(m.month) + (m.partial ? '*' : '') + '</th>'; }).join('') + '<th>Period</th>' + (extra || '') + '</tr></thead><tbody>';
+  };
+  var sumBy = function(rows, keyFn) { var o = {}; rows.forEach(function(r) { var k = keyFn(r); o[k] = (o[k] || 0) + r.cases; }); return o; };
+  var lowNote = ' Faded, italic cells rest on fewer than ' + LOW + ' financed cases, so read them with care.';
+  if (!base.length) { title.textContent = 'Wallet share by month'; sub.textContent = ''; foot.textContent = ''; return fidEmpty(box); }
+
+  if (view === 'product' && fin) {
+    title.textContent = 'Wallet share by month, ' + fin;
+    sub.textContent = fin + '’s cases as a % of all financed cases' + where + ', for each product class and overall. The Product filter above does not apply here.';
+    var den = sumBy(base, function(r) { return r.month + '|'; }), denP = {}, numP = {};
+    var classes = [['Overall', ''], ['4WC', '4WC'], ['3WC', '3WC'], ['3WP', '3WP']];
+    var tot = function(rows) { return rows.reduce(function(t, r) { return t + r.cases; }, 0); };
+    var mx = 0, grid = classes.map(function(k) {
+      var rows = k[1] ? base.filter(function(r) { return r.product === k[1]; }) : base, mine = rows.filter(function(r) { return r.financier === fin; });
+      var d = sumBy(rows, function(r) { return r.month; }), n = sumBy(mine, function(r) { return r.month; });
+      months.forEach(function(m) { if (d[m.month]) mx = Math.max(mx, (n[m.month] || 0) / d[m.month] * 100); });
+      return { label: k[0], d: d, n: n, dt: tot(rows), nt: tot(mine) };
+    });
+    var t = head('Product class');
+    grid.forEach(function(g, i) {
+      t += '<tr' + (i === 0 ? ' class="fid-total"' : '') + '><td class="fid-l fid-stick fid-strong">' + g.label + '</td>' +
+        months.map(function(m) { return cell(g.n[m.month] || 0, g.d[m.month] || 0, mx, false); }).join('') + cell(g.nt, g.dt, mx, true) + '</tr>';
+    });
+    box.innerHTML = t + '</tbody></table>';
+    foot.textContent = 'Share = ' + fin + ' cases as a share of all financiers’ cases in that month and class. Cash and self-funded sales are not counted.' + lowNote;
+  } else if (view === 'all') {
+    title.textContent = 'Wallet share by month, every financier';
+    sub.textContent = 'Each financier’s cases as a % of all financed cases' + where + ' in ' + (prod || 'all products') + ', month by month.' + (fin ? ' ' + fin + ' is highlighted. ' : ' ') + 'Click a financier to open its product and state view.';
+    var d = sumBy(pr, function(r) { return r.month; });
+    var byF = {}; pr.forEach(function(r) { var o = byF[r.financier] || (byF[r.financier] = { name: r.financier, n: {}, t: 0 }); o.n[r.month] = (o.n[r.month] || 0) + r.cases; o.t += r.cases; });
+    var list = Object.keys(byF).map(function(k) { return byF[k]; }).sort(function(a, b) { return b.t - a.t || a.name.localeCompare(b.name); });
+    var dt = list.reduce(function(t2, o) { return t2 + o.t; }, 0), shown = _fid.wsAll ? list : list.slice(0, 12), mx2 = 0;
+    if (fin && !_fid.wsAll && !shown.some(function(o) { return o.name === fin; })) { var me = list.filter(function(o) { return o.name === fin; })[0]; if (me) shown = shown.concat([me]); }
+    list.forEach(function(o) { months.forEach(function(m) { if (d[m.month]) mx2 = Math.max(mx2, (o.n[m.month] || 0) / d[m.month] * 100); }); });
+    _fid.wsList = shown.map(function(o) { return o.name; });
+    var t2 = head('Financier');
+    shown.forEach(function(o, i) {
+      t2 += '<tr class="fid-click' + (o.name === fin ? ' fid-selected' : '') + '" onclick="fidWsPick(' + i + ')"><td class="fid-l fid-stick fid-strong">' + escHtml(o.name) + '</td>' +
+        months.map(function(m) { return cell(o.n[m.month] || 0, d[m.month] || 0, mx2, false); }).join('') + cell(o.t, dt, mx2, true) + '</tr>';
+    });
+    box.innerHTML = t2 + '</tbody></table>' + (list.length > 12 ? '<p class="fid-note"><button class="fid-link" onclick="fidWsMore()">' + (_fid.wsAll ? 'Show the top 12 only' : 'Show all ' + list.length + ' financiers') + '</button></p>' : '');
+    foot.textContent = 'Each column adds up to 100% across all financiers.' + lowNote;
+  } else {
+    title.textContent = 'Wallet share by state, ' + fin;
+    sub.textContent = fin + '’s cases as a % of all financed cases' + where + ' in each state, for ' + (prod || 'all products') + '. States are ordered by total financed cases, so gaps in big states show first.';
+    var byS = {};
+    pr.forEach(function(r) {
+      var o = byS[r.state] || (byS[r.state] = { state: r.state, d: {}, n: {}, dt: 0, nt: 0 });
+      o.d[r.month] = (o.d[r.month] || 0) + r.cases; o.dt += r.cases;
+      if (r.financier === fin) { o.n[r.month] = (o.n[r.month] || 0) + r.cases; o.nt += r.cases; }
+    });
+    var sl = Object.keys(byS).map(function(k) { return byS[k]; }).sort(function(a, b) {
+      if ((a.state === 'Unknown') !== (b.state === 'Unknown')) return a.state === 'Unknown' ? 1 : -1;
+      return b.dt - a.dt || a.state.localeCompare(b.state);
+    });
+    var mx3 = 0; sl.forEach(function(o) { months.forEach(function(m) { if (o.d[m.month]) mx3 = Math.max(mx3, (o.n[m.month] || 0) / o.d[m.month] * 100); }); });
+    var allD = {}, allN = {}, aDt = 0, aNt = 0;
+    sl.forEach(function(o) { months.forEach(function(m) { allD[m.month] = (allD[m.month] || 0) + (o.d[m.month] || 0); allN[m.month] = (allN[m.month] || 0) + (o.n[m.month] || 0); }); aDt += o.dt; aNt += o.nt; });
+    var t3 = head('State', '<th>Market</th>');
+    sl.forEach(function(o) {
+      t3 += '<tr><td class="fid-l fid-stick fid-strong">' + escHtml(o.state) + '</td>' + months.map(function(m) { return cell(o.n[m.month] || 0, o.d[m.month] || 0, mx3, false); }).join('') +
+        cell(o.nt, o.dt, mx3, true) + '<td class="fid-muted">' + fidFmt(o.dt) + '</td></tr>';
+    });
+    t3 += '<tr class="fid-total"><td class="fid-l fid-stick">All states</td>' + months.map(function(m) { return cell(allN[m.month] || 0, allD[m.month] || 0, mx3, true); }).join('') + cell(aNt, aDt, mx3, true) + '<td>' + fidFmt(aDt) + '</td></tr>';
+    box.innerHTML = t3 + '</tbody></table>';
+    foot.textContent = 'Share = ' + fin + ' cases as a share of all financiers’ cases in that state and month. “Market” is every financed case in the state over the period.' + lowNote;
+  }
+  var title2 = title; if (!box.scrollLeft) box.scrollLeft = box.scrollWidth;
+}
 
 function fidMView(v) { _fid.mview = v === 'state' ? 'state' : 'model'; fidDrawModels(); }
 function fidSmToggle(i) { var st = _fid.c.stateMonthRows[i].state; if (_fid.smOpen[st]) delete _fid.smOpen[st]; else _fid.smOpen[st] = 1; fidDrawStateMonths(); }
