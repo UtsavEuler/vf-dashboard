@@ -514,6 +514,17 @@
   .multi-filter-btn { background:var(--surface2); border:1px solid var(--border); color:var(--text); border-radius:6px; padding:6px 12px; font-size:12px; cursor:pointer; white-space:nowrap; display:flex; align-items:center; gap:6px; min-width:120px; user-select:none; }
   .multi-filter-btn:hover { border-color:var(--accent); }
   .multi-filter-btn.active { border-color:var(--accent); background:var(--surface3); }
+  /* DP/IRR Analysis filter row: equal-width columns, one control height, even gaps (select and dropdown buttons look alike) */
+  .dp-an-filters { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px 16px; margin-bottom:18px; }
+  .dp-an-filters .form-group { margin:0; min-width:0; }
+  .dp-an-filters .form-label { margin-bottom:6px; line-height:1.2; }
+  .dp-an-filters .multi-filter-wrap { display:block; }
+  .dp-an-filters .multi-filter-btn,
+  .dp-an-filters select.form-select { height:36px; box-sizing:border-box; width:100%; min-width:0; padding:0 12px; font-size:12px; line-height:1; font-family:inherit; border-radius:6px; justify-content:space-between; }
+  .dp-an-filters select.form-select { appearance:none; -webkit-appearance:none; cursor:pointer; padding-right:30px;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='9' height='6' viewBox='0 0 9 6'><path d='M0 0h9L4.5 6z' fill='%238b90a8'/></svg>");
+    background-repeat:no-repeat; background-position:right 12px center; background-size:7px 4px; }
+  .dp-an-filters select.form-select:hover { border-color:var(--accent); }
   .multi-filter-dropdown { display:none; position:absolute; top:100%; left:0; z-index:200; background:var(--surface3); border:1px solid var(--border); border-radius:8px; box-shadow:var(--shadow-md); min-width:180px; max-height:260px; overflow:visible; padding:6px 0; flex-direction:column; }
   .multi-filter-dropdown.open { display:flex; }
   .dp-an-tab { background:none; border:none; border-bottom:2px solid transparent; color:var(--text-muted); font:inherit; font-size:13px; font-weight:600; padding:8px 14px; cursor:pointer; margin-bottom:-1px; }
@@ -748,7 +759,7 @@
   .fid-note { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
   .fid-note.fid-err { color: var(--flag); }
   .fid-note.fid-ok { color: var(--ok); }
-  .fid-summary { margin: 0 0 16px; font-size: 14px; line-height: 1.65; color: var(--text-muted); max-width: 90ch; }
+  .fid-summary { margin: 0 0 16px; font-size: 14px; line-height: 1.65; color: var(--text-muted); }
   .fid-summary b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
   .fid-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 12px; margin-bottom: 16px; }
   .fid-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; min-width: 0; margin-bottom: 16px; }
@@ -765,9 +776,21 @@
   .fid-chip.fid-bad { background: rgba(248,113,113,.14); }
   .fid-main { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); gap: 16px; }
   @media (max-width: 900px) { .fid-main { grid-template-columns: minmax(0, 1fr); } }
+  .fid-sectools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin: 4px 0 14px; font-size: 12px; color: var(--text-muted); }
+  .fid-sectools-label { text-transform: uppercase; letter-spacing: .4px; font-weight: 500; margin-right: 2px; }
+  .fid-chip-tog { font: inherit; font-size: 12px; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface2); color: var(--text-muted); cursor: pointer; margin-right: 4px; }
+  .fid-chip-tog.is-on { color: var(--text); border-color: var(--accent); background: var(--surface3); }
+  .fid-chip-tog:hover { border-color: var(--accent); }
+  .fid-secbtn { position: absolute; left: 0; top: 0; width: 22px; height: 22px; padding: 0; border-radius: 6px; border: 1px solid var(--border); background: var(--surface2); color: var(--text-muted); font-size: 11px; line-height: 1; cursor: pointer; }
+  .fid-secbtn:hover { border-color: var(--accent); color: var(--text); }
+  .fid-head > div.fid-hasbtn { position: relative; padding-left: 32px; }
+  .fid-head > div.fid-hasbtn .fid-h2 { cursor: pointer; }
+  .fid-card.fid-collapsed > :not(.fid-head) { display: none; }
+  .fid-card.fid-collapsed .fid-head > :not(:first-child), .fid-card.fid-collapsed .fid-sub { display: none; }
+  .fid-card.fid-collapsed .fid-head { margin-bottom: 0; }
   .fid-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
   .fid-h2 { font-size: 15px; font-weight: 600; line-height: 1.3; }
-  .fid-sub { margin-top: 4px; font-size: 12px; color: var(--text-muted); line-height: 1.5; max-width: 70ch; }
+  .fid-sub { margin-top: 4px; font-size: 12px; color: var(--text-muted); line-height: 1.5; }
   .fid-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--text-muted); }
   .fid-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
   .fid-chart { position: relative; min-height: 300px; }
@@ -801,7 +824,7 @@
   .fid-empty { color: var(--text-muted); font-size: 12px; padding: 12px 0; margin: 0; }
   .fid-defs { font-size: 12px; color: var(--text-muted); margin-bottom: 24px; }
   .fid-defs summary { cursor: pointer; color: var(--text); }
-  .fid-defs ul { margin: 8px 0 0; padding-left: 1.2em; line-height: 1.7; max-width: 90ch; }
+  .fid-defs ul { margin: 8px 0 0; padding-left: 1.2em; line-height: 1.7; }
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
@@ -990,7 +1013,21 @@
       </section>
     </div>
 
-    <section class="fid-card">
+    <div class="fid-sectools" id="fidSecTools" role="group" aria-label="Sections to show">
+      <span class="fid-sectools-label">Sections on screen</span>
+      <span id="fidSecChips"></span>
+      <button type="button" class="fid-link" onclick="fidSecAll(true)">Hide all</button>
+      <button type="button" class="fid-link" onclick="fidSecAll(false)">Show all</button>
+    </div>
+
+    <section class="fid-card" id="fidAllCard">
+      <div class="fid-head"><div><div class="fid-h2">All vehicles invoiced: financed, cash and not captured</div><div class="fid-sub" id="fidAllSub"></div></div>
+        <div class="fid-legend" id="fidAllLegend"></div></div>
+      <div id="fidAllBar"></div>
+      <div class="fid-tablewrap" id="fidAllTable"></div>
+    </section>
+
+    <section class="fid-card" id="fidModelCard">
       <div class="fid-head"><div><div class="fid-h2" id="fidMViewTitle">Cases by model and month</div><div class="fid-sub" id="fidMViewSub"></div></div>
         <div class="fid-seg" id="fidMViewSeg" role="group" aria-label="Break the months down by">
           <button type="button" class="is-active" data-v="model" onclick="fidMView('model')">By model</button>
@@ -1011,12 +1048,12 @@
       <p class="fid-note" id="fidWsFoot"></p>
     </section>
 
-    <section class="fid-card">
+    <section class="fid-card" id="fidStateCard">
       <div class="fid-head"><div><div class="fid-h2">Active locations by state</div><div class="fid-sub">Every state and city where the selection has cases in the period, busiest first, with each city's cases in brackets.</div></div></div>
       <div class="fid-tablewrap fid-tall" id="fidStateTable"></div>
     </section>
 
-    <section class="fid-card">
+    <section class="fid-card" id="fidRankCard">
       <div class="fid-head">
         <div><div class="fid-h2">All financiers, ranked</div><div class="fid-sub">Cases in the period and product chosen above. Click a row to open that financier; click it again to go back to all.</div></div>
         <input class="fid-search" type="search" id="fidSearch" placeholder="Find a financier" oninput="fidSearch(this.value)">
@@ -1035,7 +1072,7 @@
     <details class="fid-defs">
       <summary>How the numbers are counted</summary>
       <ul>
-        <li>A financed case is a vehicle whose sales record names a financier, counted in the month of its invoice date. Records marked Cash or Self, and records marked Financing with no financier named, are left out of financier counts.</li>
+        <li>A financed case is a vehicle whose sales record names a financier, counted in the month of its invoice date. Records marked Cash or Self, and records marked Financing with no financier named, are left out of the financier counts, the trend, model, state and wallet-share figures. They are shown in the “All vehicles invoiced” section and in the Cash / self, Not captured and All vehicles columns of the dealer table.</li>
         <li>Products follow the VF convention: 4WC is Turbo and Storm; 3WC is HiLoad Gen1, Gen2, Gen3 and HiLoad 2.0; 3WP is HiCity, HiRange and NEO HiRange.</li>
         <li>Financier names are typed by hand at showrooms, so spelling variants are merged (for example every Shriram spelling becomes Shriram Finance, and CKRES becomes Ckers Finance).</li>
         <li>Share of financed cases: the financier's cases as a share of every financed Euler vehicle in the same period and product. With all financiers selected, the tile shows finance penetration instead: financed vehicles as a share of all Euler vehicles invoiced.</li>
@@ -2300,24 +2337,28 @@
         <button type="button" class="dp-an-tab" id="dpAnTabState" onclick="showDPAnalysisTab('state')">State Level Analysis</button>
       </div>
       <div id="dpAnalysisProductPanel">
-      <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px;">
-        <div class="form-group" style="margin:0;max-width:200px;flex:1;">
+      <div class="dp-an-filters dp-an-filters-3">
+        <div class="form-group">
           <label class="form-label">Scope</label>
           <div id="dpAnalysisMonthFilterWrap"></div>
         </div>
-        <div class="form-group" style="margin:0;max-width:200px;flex:1;">
+        <div class="form-group">
           <label class="form-label">Product</label>
           <div id="dpAnalysisProductFilterWrap"></div>
         </div>
-        <div class="form-group" style="margin:0;max-width:200px;flex:1;">
+        <div class="form-group">
           <label class="form-label">VF RM</label>
           <select class="form-select" id="dpAnalysisVfRmFilter" onchange="renderDPAnalysisForSelectedMonth()"></select>
         </div>
-        <div class="form-group" style="margin:0;max-width:200px;flex:1;">
+        <div class="form-group">
+          <label class="form-label">Financier</label>
+          <div id="dpAnalysisFinFilterWrap"></div>
+        </div>
+        <div class="form-group">
           <label class="form-label">State</label>
           <div id="dpAnalysisStateFilterWrap"></div>
         </div>
-        <div class="form-group" style="margin:0;max-width:200px;flex:1;">
+        <div class="form-group">
           <label class="form-label">Customer Type</label>
           <div id="dpAnalysisCustTypeFilterWrap"></div>
         </div>
@@ -2325,14 +2366,18 @@
       <div id="dpAnalysisBody"></div>
       </div>
       <div id="dpAnalysisStatePanel" style="display:none;">
-        <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px;">
-          <div class="form-group" style="margin:0;max-width:260px;flex:1;">
+        <div class="dp-an-filters">
+          <div class="form-group">
             <label class="form-label">Scope</label>
             <div id="dpStateAnalysisMonthFilterWrap"></div>
           </div>
-          <div class="form-group" style="margin:0;max-width:200px;flex:1;">
+          <div class="form-group">
             <label class="form-label">VF RM</label>
             <select class="form-select" id="dpStateAnalysisVfRmFilter" onchange="renderDPStateAnalysis()"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Financier</label>
+            <div id="dpStateAnalysisFinFilterWrap"></div>
           </div>
         </div>
         <div id="dpStateAnalysisBody"></div>
@@ -8791,6 +8836,7 @@ function getAllVisibleDPEntries(monthId) {
 
 // Generic "group by X, broken down by product" cross-tab, used for both the
 // Top Financiers and VF Status analyses. Rows sorted by total descending.
+// opts.mergeSpellings: values that differ only in capitals or extra spaces are ONE group, shown under the spelling used most.
 function computeDPCrossTab(entries, groupKey, opts) {
   opts = opts || {};
   var products = [];
@@ -8800,17 +8846,24 @@ function computeDPCrossTab(entries, groupKey, opts) {
     var groupVal = String(dpVal(r[groupKey])).trim();
     if (opts.skipEmpty && !groupVal) return;
     if (!groupVal) groupVal = '(blank)';
+    var spelling = groupVal;
+    if (opts.mergeSpellings) groupVal = groupVal.replace(/\s+/g, ' ').toLowerCase();
     var product = String(dpVal(r.product)).trim() || '(no product)';
     if (products.indexOf(product) === -1) products.push(product);
 
-    if (!groups[groupVal]) groups[groupVal] = { total: 0, byProduct: {} };
-    groups[groupVal].total++;
-    groups[groupVal].byProduct[product] = (groups[groupVal].byProduct[product] || 0) + 1;
+    if (!groups[groupVal]) groups[groupVal] = { total: 0, byProduct: {}, spellings: {}, order: [] };
+    var g = groups[groupVal];
+    g.total++;
+    g.byProduct[product] = (g.byProduct[product] || 0) + 1;
+    if (!g.spellings[spelling]) { g.spellings[spelling] = 0; g.order.push(spelling); }
+    g.spellings[spelling]++;
   });
 
-  var rows = Object.keys(groups).map(function(g) {
-    return { name: g, total: groups[g].total, byProduct: groups[g].byProduct };
-  }).sort(function(a, b) { return b.total - a.total; });
+  var rows = Object.keys(groups).map(function(k) {
+    var g = groups[k], best = g.order[0];                      // most-used spelling; the first one seen wins a tie
+    g.order.forEach(function(sp) { if (g.spellings[sp] > g.spellings[best]) best = sp; });
+    return { name: opts.mergeSpellings ? best.replace(/\s+/g, ' ') : k, total: g.total, byProduct: g.byProduct };
+  }).sort(function(a, b) { return b.total - a.total || a.name.localeCompare(b.name); });
 
   if (opts.limit) rows = rows.slice(0, opts.limit);
   return { products: products, rows: rows };
@@ -8928,6 +8981,21 @@ function openDPAnalysisModal() {
   renderDPAnalysisCustTypeFilter();
 
   _dpStateAnalysisProduct = '';                      // '' = the product with the most entries (chosen when drawing)
+
+  // Financier: every financier found in the entries (spellings that differ only in case or spacing are one), A–Z;
+  // entries with no financier get their own choice. Each tab keeps its own selection, reset to "All Financiers" on open.
+  var finSeen = {}, hasBlankFin = false;
+  allEntries.forEach(function(r) {
+    var k = dpFinKey(r);
+    if (k === '__none__') { hasBlankFin = true; return; }
+    if (!finSeen[k]) finSeen[k] = String(dpVal(r.financier)).replace(/\s+/g, ' ').trim();
+  });
+  _dpFinOptions = Object.keys(finSeen).map(function(k){ return { key: k, label: finSeen[k] }; })
+    .sort(function(a, b){ return a.label.localeCompare(b.label); });
+  if (hasBlankFin) _dpFinOptions.push({ key: '__none__', label: '(No financier)' });
+  _dpFinSel = { product: [], state: [] };
+  renderDPFinFilter('product');
+  renderDPFinFilter('state');
 
   showDPAnalysisTab('product');
   renderDPAnalysisForSelectedMonth();
@@ -9076,6 +9144,7 @@ function renderDPStateAnalysis() {
   var stVfRmSel = document.getElementById('dpStateAnalysisVfRmFilter');
   var stVfRm = (stVfRmSel && stVfRmSel.value !== '__all__') ? stVfRmSel.value : null;
   if (stVfRm) entries = entries.filter(function(r) { return String(dpVal(r.vfRm)).trim() === stVfRm; });
+  entries = dpFinApply(entries, 'state');
   if (!entries.length) { body.innerHTML = '<div class="empty-state"><div class="empty-icon">📊</div><div>No entries to analyze yet.</div></div>'; return; }
 
   var NONE = '(No state)';
@@ -9211,6 +9280,64 @@ var _dpAnalysisSelectedCustTypes = [];      // customer types ticked in the Prod
 var _dpAnalysisCustTypeOptions = [];        // [{key, label}] for the Customer Type dropdown
 var _dpAnalysisStateOptions = [];           // [{key, label}] for the State dropdown
 var _dpAnalysisExcludeWilling = false;      // option under table 1: leave out willingly-paid high-DP entries (adds table 1A)
+
+// ── Financier multi-select, one for each tab of the Analysis window ──
+// Empty selection = all financiers. Matching ignores case and extra spaces; '__none__' = entries with no financier.
+var _dpFinOptions = [];                     // [{key, label}]
+var _dpFinSel = { product: [], state: [] };
+function dpFinKey(r) {
+  var f = String(dpVal(r.financier) == null ? '' : dpVal(r.financier)).replace(/\s+/g, ' ').trim().toLowerCase();
+  return f === '' ? '__none__' : f;
+}
+function dpFinApply(entries, which) {
+  var sel = _dpFinSel[which];
+  if (!sel.length) return entries;
+  return entries.filter(function(r) { return sel.indexOf(dpFinKey(r)) > -1; });
+}
+function dpFinBtnLabel(which) {
+  var sel = _dpFinSel[which], n = sel.length;
+  if (n === 0) return 'All Financiers';
+  if (n === 1) { var o = _dpFinOptions.filter(function(x){ return x.key === sel[0]; })[0]; return o ? o.label : sel[0]; }
+  return n + ' selected';
+}
+function dpFinIds(which) {
+  return which === 'state'
+    ? { wrap: 'dpStateAnalysisFinFilterWrap', btn: 'dpStateAnalysisFinBtn', dd: 'dpStateAnalysisFinDd' }
+    : { wrap: 'dpAnalysisFinFilterWrap', btn: 'dpAnalysisFinBtn', dd: 'dpAnalysisFinDd' };
+}
+function renderDPFinFilter(which) {
+  var ids = dpFinIds(which), wrap = document.getElementById(ids.wrap);
+  if (!wrap) return;
+  wrap.innerHTML = '<div class="multi-filter-wrap" style="position:relative;">' +
+    '<div class="multi-filter-btn" id="' + ids.btn + '" onclick="toggleDPFilter(\'' + ids.dd + '\',\'' + ids.btn + '\')" style="width:100%;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' +
+      escHtml(dpFinBtnLabel(which)) + ' <span style="font-size:10px;color:var(--text-muted);">▾</span>' +
+    '</div>' +
+    '<div class="multi-filter-dropdown" id="' + ids.dd + '" style="min-width:240px;">' +
+      '<input type="text" placeholder="Search financier..." oninput="filterDPDropdown(this,\'' + ids.dd + '\')" ' +
+        'style="margin:6px 8px 4px;padding:4px 8px;border-radius:4px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:12px;width:calc(100% - 16px);box-sizing:border-box;">' +
+      '<div id="' + ids.dd + '_items" style="max-height:220px;overflow-y:auto;">' +
+        (_dpFinOptions.length ? _dpFinOptions.map(function(o){
+          var checked = _dpFinSel[which].indexOf(o.key) > -1;
+          return '<label class="multi-filter-item"><input type="checkbox" value="' + escHtml(o.key) + '" ' + (checked ? 'checked' : '') + ' onchange="onDPFinChange(\'' + which + '\',this)"><span>' + escHtml(o.label) + '</span></label>';
+        }).join('') : '<div style="padding:8px 14px;font-size:12px;color:var(--text-muted);">No financiers yet</div>') +
+      '</div>' +
+      '<div class="multi-filter-clear" onclick="clearDPFinFilter(\'' + which + '\')">✕ Clear (All Financiers)</div>' +
+    '</div>' +
+  '</div>';
+}
+function dpFinRerender(which) { if (which === 'state') renderDPStateAnalysis(); else renderDPAnalysisForSelectedMonth(); }
+function onDPFinChange(which, cb) {
+  var sel = _dpFinSel[which], v = cb.value, i = sel.indexOf(v);
+  if (cb.checked) { if (i === -1) sel.push(v); } else if (i > -1) sel.splice(i, 1);
+  var btn = document.getElementById(dpFinIds(which).btn);
+  if (btn) btn.innerHTML = escHtml(dpFinBtnLabel(which)) + ' <span style="font-size:10px;color:var(--text-muted);">▾</span>';
+  dpFinRerender(which);
+}
+function clearDPFinFilter(which) {
+  _dpFinSel[which] = [];
+  renderDPFinFilter(which);
+  dpFinRerender(which);
+}
 
 function renderDPAnalysisProductFilter() {
   var wrap = document.getElementById('dpAnalysisProductFilterWrap');
@@ -9350,6 +9477,8 @@ function renderDPAnalysisForSelectedMonth() {
   if (vfRm) {
     entries = entries.filter(function(r) { return String(dpVal(r.vfRm)).trim() === vfRm; });
   }
+
+  entries = dpFinApply(entries, 'product');
 
   if (_dpAnalysisSelectedStates.length) {
     entries = entries.filter(function(r) {
@@ -9543,7 +9672,7 @@ function renderDPAnalysisHtml(entries) {
   }
 
   // ── 2. Top 10 financiers, product-wise ──
-  var finCross = computeDPCrossTab(entries, 'financier', { skipEmpty: true, limit: 10 });
+  var finCross = computeDPCrossTab(entries, 'financier', { skipEmpty: true, limit: 10, mergeSpellings: true });
   html += '<div style="'+sectionStyle+'"><div style="'+titleStyle+'">2. Top 10 Financiers (Product-wise)</div>' +
     '<div style="overflow-x:auto;"><table style="'+tableStyle+'"><thead><tr>' +
     '<th style="'+thStyle+'">Financier</th>' +
@@ -13161,8 +13290,25 @@ function fidScope() {
   return { months: months, incomplete: incomplete, inScope: inScope, financed: financed, mine: mine, last: last, prev: prev, financedAll: financedAll, fin: fin, dealer: dealer, productAll: productAll, inMonths: inMonths };
 }
 
+// Every purchase type of a set of rows: financed, Cash (incl. Self-funded) and "Not captured" (financing but no financier named).
+function fidTally(rows) {
+  var t = { fin: 0, cash: 0, nc: 0, total: 0, pen: null };
+  rows.forEach(function(r) {
+    if (r.financed === 1) t.fin += r.cases; else if (r.financier === 'Not captured') t.nc += r.cases; else t.cash += r.cases;
+    t.total += r.cases;
+  });
+  t.pen = fidPct1(t.fin, t.total);
+  return t;
+}
+
 function fidCompute() {
   var s = fidScope(), c = { s: s };
+  // all vehicles invoiced for the chosen dealer, product and period, whatever the purchase type; the financier picker does not apply
+  c.all = fidTally(s.inScope);
+  c.allMonthly = s.months.map(function(m) { var t = fidTally(s.inScope.filter(function(r) { return r.month === m; })); t.month = m; t.partial = s.incomplete[m] ? 1 : 0; return t; });
+  var allProds = FID_PRODUCTS.concat(s.inScope.some(function(r) { return FID_PRODUCTS.indexOf(r.product) < 0; }) ? ['Other'] : []);
+  c.allProd = allProds.map(function(pr) {
+    var t = fidTally(s.inScope.filter(function(r) { return pr === 'Other' ? FID_PRODUCTS.indexOf(r.product) < 0 : r.product === pr; })); t.product = pr; return t; });
   // headline figures
   var total = fidSum(s.mine);
   var mineAll = s.fin ? s.financedAll.filter(function(r) { return r.financier === s.fin; }) : s.financedAll;
@@ -13229,20 +13375,32 @@ function fidCompute() {
   // pickers: only financiers who sold at the chosen dealer, only dealers that used the chosen financier (so no empty combinations)
   var allT = {}; _fid.rows.forEach(function(r) { if (r.financed === 1 && (!s.dealer || r.dealer === s.dealer)) allT[r.financier] = (allT[r.financier] || 0) + r.cases; });
   c.finList = Object.keys(allT).sort(function(a, b) { return allT[b] - allT[a] || a.localeCompare(b); });
-  var dSeen = {}; _fid.rows.forEach(function(r) { if (r.financed === 1 && r.dealer && r.dealer !== 'Unknown' && (!s.fin || r.financier === s.fin)) dSeen[r.dealer] = 1; });
+  var dSeen = {}; _fid.rows.forEach(function(r) { if (r.dealer && r.dealer !== 'Unknown' && (!s.fin || (r.financed === 1 && r.financier === s.fin))) dSeen[r.dealer] = 1; });   // a dealer with only cash cases is still a dealer to look at
   c.dealerList = Object.keys(dSeen).sort(function(a, b) { return a.toLowerCase() < b.toLowerCase() ? -1 : a.toLowerCase() > b.toLowerCase() ? 1 : 0; });
   // dealer ranking (ignores the dealer picker itself, follows financier, product and period)
   var dPool = s.productAll.filter(function(r) { return r.financed === 1 && (!s.fin || r.financier === s.fin); });
   var dPer = dPool.filter(function(r) { return s.inMonths[r.month]; }), dTot = fidSum(dPer), byD = {}, dOrder = [];
   dPer.forEach(function(r) { var d = r.dealer || 'Unknown'; if (!byD[d]) { byD[d] = []; dOrder.push(d); } byD[d].push(r); });
+  // every vehicle of every dealer in the period (all purchase types): gives the cash and not-captured columns, and lists dealers
+  // that have only cash cases; with a financier picked, only the dealers that used that financier are listed
+  var allByD = {};
+  s.productAll.forEach(function(r) {
+    if (!s.inMonths[r.month]) return;
+    var d = r.dealer || 'Unknown';
+    if (!allByD[d]) { allByD[d] = []; if (!s.fin && !byD[d]) { byD[d] = []; dOrder.push(d); } }
+    allByD[d].push(r);
+  });
   var dLast = {}, dPrev = {};
   dPool.forEach(function(r) { var d = r.dealer || 'Unknown'; if (r.month === s.last) dLast[d] = (dLast[d] || 0) + r.cases; if (r.month === s.prev) dPrev[d] = (dPrev[d] || 0) + r.cases; });
   c.dealerRank = dOrder.map(function(d) {
     var rs = byD[d], n = fidSum(rs), l = dLast[d] || 0, pv = dPrev[d] || 0, f = {}, cities = {};
-    rs.forEach(function(r) { f[r.financier] = (f[r.financier] || 0) + r.cases; var ck = r.city + '|' + r.state; cities[ck] = (cities[ck] || 0) + r.cases; });
+    rs.forEach(function(r) { f[r.financier] = (f[r.financier] || 0) + r.cases; });
+    (allByD[d] || rs).forEach(function(r) { var ck = r.city + '|' + r.state; cities[ck] = (cities[ck] || 0) + r.cases; });
     var fk = Object.keys(f).sort(function(a, b) { return f[b] - f[a] || a.localeCompare(b); }), ck2 = Object.keys(cities).sort(function(a, b) { return cities[b] - cities[a]; })[0].split('|');
-    return { dealer: d, cases: n, share: fidPct1(n, dTot), last: l, mom: s.last ? fidPct1(l - pv, pv) : null, city: ck2[0], state: ck2[1], financiers: fk.length, top: fk[0], topN: f[fk[0]] };
-  }).sort(function(a, b) { return b.cases - a.cases || a.dealer.localeCompare(b.dealer); }).map(function(r, i) { r.rank = i + 1; return r; });
+    var t = fidTally(allByD[d] || []);
+    return { dealer: d, cases: n, share: fidPct1(n, dTot), last: l, mom: s.last ? fidPct1(l - pv, pv) : null, city: ck2[0], state: ck2[1], financiers: fk.length, top: fk[0] || '', topN: fk.length ? f[fk[0]] : 0,
+      cash: t.cash, nc: t.nc, all: t.total, pen: t.pen };
+  }).sort(function(a, b) { return b.cases - a.cases || b.all - a.all || a.dealer.localeCompare(b.dealer); }).map(function(r, i) { r.rank = i + 1; return r; });
   return c;
 }
 
@@ -13291,7 +13449,8 @@ function fidRender() {
   document.getElementById('fidSummary').innerHTML =
     '<b>' + escHtml(one ? p.fin : 'All financiers together') + '</b>' + (p.dealer ? ' at <b>' + escHtml(p.dealer) + '</b>' : '') + ' financed <b>' + fidFmt(k.cases) + '</b> Euler vehicles in ' +
     escHtml(pname + (k.from ? ' (' + fidMonthLong(k.from) + ' – ' + fidMonthLong(k.to) + ')' : '')) + ', across <b>' + fidFmt(k.states) + '</b> states and <b>' + fidFmt(k.cities) + '</b> cities.' +
-    (k.lastLabel ? ' In ' + escHtml(k.lastLabel) + ', the last full month, that was <b>' + fidFmt(k.last) + '</b> cases (<b class="' + momCls + '">' + fidSigned(k.mom) + '</b> on the month before).' : '');
+    (k.lastLabel ? ' In ' + escHtml(k.lastLabel) + ', the last full month, that was <b>' + fidFmt(k.last) + '</b> cases (<b class="' + momCls + '">' + fidSigned(k.mom) + '</b> on the month before).' : '') +
+    ' Counting every vehicle invoiced' + (p.dealer ? ' at this dealer' : '') + ' (not only financed ones) there were <b>' + fidFmt(c.all.total) + '</b>: <b>' + fidFmt(c.all.fin) + '</b> financed, <b>' + fidFmt(c.all.cash) + '</b> cash or self-funded and <b>' + fidFmt(c.all.nc) + '</b> with the financier not captured.';
   var spark = '<div class="fid-spark" id="fidSpark"></div>';
   document.getElementById('fidTiles').innerHTML =
     '<div class="fid-card"><div class="fid-tile-label">Financed cases</div><div class="fid-tile-value">' + fidFmt(k.cases) + '</div>' + spark +
@@ -13301,6 +13460,9 @@ function fidRender() {
       '<div class="fid-tile-foot"><span class="fid-chip ' + momCls + '">' + fidSigned(k.mom) + '</span> vs ' + escHtml(k.prevLabel || '—') + ' (' + fidFmt(k.prev) + ')</div></div>' +
     '<div class="fid-card"><div class="fid-tile-label">' + (one ? 'Share of financed cases' : 'Finance penetration') + '</div><div class="fid-tile-value">' + fidPctTxt(k.share) + '</div>' +
       '<div class="fid-tile-foot">' + (one ? 'of all Euler vehicles financed in the period' : 'of Euler vehicles invoiced were financed') + '</div></div>' +
+    '<div class="fid-card"><div class="fid-tile-label">Vehicles invoiced</div><div class="fid-tile-value">' + fidFmt(c.all.total) + '</div>' +
+      '<div class="fid-tile-foot">all purchase types' + (one ? ', all financiers' : '') + '</div>' +
+      '<div class="fid-tile-foot">' + fidFmt(c.all.cash) + ' cash / self · ' + fidFmt(c.all.nc) + ' not captured</div></div>' +
     (p.dealer
       ? '<div class="fid-card"><div class="fid-tile-label">Financiers used</div><div class="fid-tile-value">' + fidFmt(Object.keys(c.s.mine.reduce(function(o, r) { o[r.financier] = 1; return o; }, {})).length) + '</div><div class="fid-tile-foot">at this dealer in the period</div></div>' +
         '<div class="fid-card"><div class="fid-tile-label">Location</div>' + (function() { var d = c.dealerRank.filter(function(r) { return r.dealer === p.dealer; })[0]; return d ? '<div class="fid-tile-value" style="font-size:18px;line-height:1.3;">' + escHtml(d.city) + '</div><div class="fid-tile-foot">' + escHtml(d.state) + '</div>' : '<div class="fid-tile-value">—</div><div class="fid-tile-foot">no cases in this view</div>'; })() + '</div>'
@@ -13308,7 +13470,7 @@ function fidRender() {
         '<div class="fid-card"><div class="fid-tile-label">Active cities</div><div class="fid-tile-value">' + fidFmt(k.cities) + '</div><div class="fid-tile-foot">with at least one case</div></div>');
   document.getElementById('fidLegend').innerHTML = FID_PRODUCTS.map(function(pr, i) {
     return '<span><span class="fid-swatch" style="background:' + FID_COLORS[i] + '"></span>' + pr + '</span>'; }).join('');
-  fidDrawSpark(); fidDrawChart(); fidDrawMix(); fidDrawModels(); fidDrawStates(); fidDrawRank(); fidDrawDealers(); fidDrawWallet();
+  fidDrawSpark(); fidDrawChart(); fidDrawMix(); fidDrawAll(); fidDrawModels(); fidDrawStates(); fidDrawRank(); fidDrawDealers(); fidDrawWallet(); fidSecApply();
 }
 
 function fidDrawSpark() {
@@ -13388,6 +13550,84 @@ function fidDrawMix() {
     h += '<tr><td class="fid-l fid-strong"><span class="fid-swatch" style="background:' + FID_COLORS[i] + '"></span>' + r.product + '</td><td class="fid-l fid-muted">' + escHtml(r.models) + '</td><td' + (r.cases ? '' : ' class="fid-zero"') + '>' + fidFmt(r.cases) + '</td><td>' + fidPctTxt(r.share) + '</td></tr>';
   });
   box.innerHTML = h + '</tbody></table>';
+}
+
+// ── All vehicles invoiced: financed vs cash / self vs not captured ──
+var FID_ALL_COLORS = { fin: '#38bdf8', cash: '#94a3b8', nc: '#fb923c' };
+function fidDrawAll() {
+  var c = _fid.c, a = c.all, p = _fid;
+  var sub = document.getElementById('fidAllSub'), bar = document.getElementById('fidAllBar'), box = document.getElementById('fidAllTable');
+  document.getElementById('fidAllLegend').innerHTML =
+    '<span><span class="fid-swatch" style="background:' + FID_ALL_COLORS.fin + '"></span>Financed</span>' +
+    '<span><span class="fid-swatch" style="background:' + FID_ALL_COLORS.cash + '"></span>Cash / self</span>' +
+    '<span><span class="fid-swatch" style="background:' + FID_ALL_COLORS.nc + '"></span>Not captured</span>';
+  sub.textContent = 'Every vehicle invoiced' + (p.dealer ? ' at ' + p.dealer : '') + (p.product ? ' in ' + p.product : '') + ', whichever way it was bought, so a dealer or product is read in full' +
+    (p.fin ? '. The financier picked above does not apply here' : '') + '. Cash / self = bought with cash or self-funded; Not captured = financing was chosen but no financier is named in the export. * marks a month still in progress.';
+  if (!a.total) { bar.innerHTML = ''; return fidEmpty(box, 'No vehicles for this selection.'); }
+  var pc = function(n) { return fidPctTxt(fidPct1(n, a.total)); };
+  bar.innerHTML = '<div class="fid-mixbar">' + ['fin', 'cash', 'nc'].map(function(k) { return a[k] ? '<div title="' + fidFmt(a[k]) + ' (' + pc(a[k]) + ')" style="flex:' + a[k] + ' 0 0;background:' + FID_ALL_COLORS[k] + '"></div>' : ''; }).join('') + '</div>';
+  var row = function(label, t, cls, strong) {
+    return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td class="fid-l' + (strong ? ' fid-strong' : '') + '">' + label + '</td>' +
+      '<td' + (t.fin ? '' : ' class="fid-zero"') + '>' + fidFmt(t.fin) + '</td><td' + (t.cash ? '' : ' class="fid-zero"') + '>' + fidFmt(t.cash) + '</td><td' + (t.nc ? '' : ' class="fid-zero"') + '>' + fidFmt(t.nc) + '</td>' +
+      '<td class="fid-strong">' + fidFmt(t.total) + '</td><td>' + fidPctTxt(t.pen) + '</td><td class="fid-muted">' + pc2(t.cash, t.total) + '</td><td class="fid-muted">' + pc2(t.nc, t.total) + '</td></tr>';
+  };
+  var pc2 = function(n, d) { return fidPctTxt(fidPct1(n, d)); };
+  var head = function(first) { return '<table class="fid-table" style="table-layout:fixed;width:100%;"><thead><tr><th class="fid-l" style="width:15%;">' + first + '</th><th>Financed</th><th>Cash / self</th><th>Not captured</th><th>Total</th><th title="Financed as a % of all vehicles">Finance penetration</th><th>Cash %</th><th>Not captured %</th></tr></thead><tbody>'; };
+  var h = head('By product');
+  c.allProd.forEach(function(t) { if (t.total) h += row(escHtml(t.product), t, '', true); });
+  h += row('All products', a, 'fid-total', false) + '</tbody></table>';
+  h += '<div style="height:18px"></div>' + head('By month');
+  c.allMonthly.forEach(function(t) { h += row(escHtml(fidMonthLong(t.month)) + (t.partial ? '*' : ''), t, '', true); });
+  h += row('Whole period', a, 'fid-total', false) + '</tbody></table>';
+  box.innerHTML = h;
+}
+
+// ── Hide / show sections (for a meeting with one financier: keep on screen only what that financier should see) ──
+var FID_SECS = [
+  { key: 'all',    id: 'fidAllCard',    label: 'All vehicles',          draw: 'fidDrawAll' },
+  { key: 'model',  id: 'fidModelCard',  label: 'Model / state by month', draw: 'fidDrawModels' },
+  { key: 'wallet', id: 'fidWalletCard', label: 'Wallet share',          draw: 'fidDrawWallet' },
+  { key: 'loc',    id: 'fidStateCard',  label: 'Locations',             draw: 'fidDrawStates' },
+  { key: 'rank',   id: 'fidRankCard',   label: 'Financier ranking',     draw: 'fidDrawRank' },
+  { key: 'dealer', id: 'fidDealerCard', label: 'Dealers',               draw: 'fidDrawDealers' }
+];
+var _fidHidden = (function() { try { return JSON.parse(localStorage.getItem('vf_fid_hidden') || '{}') || {}; } catch (e) { return {}; } })();
+function fidSecSave() { try { localStorage.setItem('vf_fid_hidden', JSON.stringify(_fidHidden)); } catch (e) {} }
+function fidSecInit() {                                   // once: put a ▾ / ▸ button beside each section title
+  FID_SECS.forEach(function(sec) {
+    var card = document.getElementById(sec.id); if (!card || card.getAttribute('data-sec')) return;
+    card.setAttribute('data-sec', sec.key);
+    var head = card.querySelector('.fid-head > div:first-child'); if (!head) return;
+    head.classList.add('fid-hasbtn');
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'fid-secbtn'; b.setAttribute('data-sec', sec.key);
+    b.onclick = function() { fidSecToggle(sec.key); };
+    head.insertBefore(b, head.firstChild);
+    var h2 = head.querySelector('.fid-h2'); if (h2) h2.onclick = function() { fidSecToggle(sec.key); };
+  });
+}
+function fidSecApply() {
+  fidSecInit();
+  var chips = '', hid = 0;
+  FID_SECS.forEach(function(sec) {
+    var card = document.getElementById(sec.id); if (!card) return;
+    var off = !!_fidHidden[sec.key], avail = !(sec.key === 'dealer' && !_fid.hasDealer);
+    if (off && avail) hid++;
+    card.classList.toggle('fid-collapsed', off);
+    var b = card.querySelector('.fid-secbtn');
+    if (b) { b.textContent = off ? '▸' : '▾'; b.setAttribute('aria-expanded', off ? 'false' : 'true'); b.title = off ? 'Show this section' : 'Hide this section'; }
+    if (avail) chips += '<button type="button" class="fid-chip-tog' + (off ? '' : ' is-on') + '" aria-pressed="' + (off ? 'false' : 'true') + '" onclick="fidSecToggle(\'' + sec.key + '\')">' + (off ? '' : '✓ ') + escHtml(sec.label) + '</button>';
+  });
+  document.getElementById('fidSecChips').innerHTML = chips;
+}
+function fidSecToggle(key) {
+  if (_fidHidden[key]) delete _fidHidden[key]; else _fidHidden[key] = 1;
+  fidSecSave(); fidSecApply();
+  if (!_fidHidden[key]) { var sec = FID_SECS.filter(function(x) { return x.key === key; })[0]; if (sec && window[sec.draw]) window[sec.draw](); }   // redraw: tables that were drawn while hidden need their width / scroll position
+}
+function fidSecAll(hide) {
+  _fidHidden = {}; if (hide) FID_SECS.forEach(function(sec) { _fidHidden[sec.key] = 1; });
+  fidSecSave(); fidSecApply();
+  if (!hide) FID_SECS.forEach(function(sec) { if (window[sec.draw]) window[sec.draw](); });
 }
 
 function fidEmpty(box, msg) { box.innerHTML = '<p class="fid-empty">' + (msg || 'No financed cases for this selection.') + '</p>'; }
@@ -13626,19 +13866,20 @@ function fidDrawDealers() {
   var sub = document.getElementById('fidDealerSub');
   if (!_fid.hasDealer) { card.style.display = 'none'; return; }
   card.style.display = '';
-  sub.textContent = 'Sold showroom, ranked by ' + (_fid.fin ? _fid.fin + ' ' : 'financed ') + 'cases in the period and product chosen above. Click a row to open that dealer; click it again to go back to all.';
+  sub.textContent = 'Sold showroom, ranked by ' + (_fid.fin ? _fid.fin + ' ' : 'financed ') + 'cases in the period and product chosen above. Cash / self, Not captured, All vehicles and Penetration are the dealer\'s totals across every purchase type' + (_fid.fin ? ' (not only ' + _fid.fin + ')' : '') + '. Click a row to open that dealer; click it again to go back to all.';
   if (!c.dealerRank.length) return fidEmpty(box);
   var k = c.k, lastLbl = k.lastLabel ? k.lastLabel.replace(/ \d{2}(\d{2})$/, ' $1') : 'Last month', q = _fid.dquery;
   var rows = q ? c.dealerRank.filter(function(r) { return (r.dealer + ' ' + r.city + ' ' + r.state).toLowerCase().indexOf(q) > -1; }) : c.dealerRank;
   c.dealersShown = rows;
   var max = Math.max(1, c.dealerRank[0].cases);
-  var h = '<table class="fid-table"><thead><tr><th>#</th><th class="fid-l fid-stick">Dealer</th><th class="fid-l">City</th><th class="fid-l">State</th><th>Cases</th><th>Share</th><th>' + escHtml(lastLbl) + '</th><th>MoM</th><th>Financiers</th><th class="fid-l">Top financier</th></tr></thead><tbody>';
+  var h = '<table class="fid-table"><thead><tr><th>#</th><th class="fid-l fid-stick">Dealer</th><th class="fid-l">City</th><th class="fid-l">State</th><th>Cases</th><th>Share</th><th>' + escHtml(lastLbl) + '</th><th>MoM</th><th>Financiers</th><th class="fid-l">Top financier</th><th title="Bought with cash or self-funded">Cash / self</th><th title="Financing chosen but no financier named in the export">Not captured</th><th title="Every vehicle invoiced, whatever the purchase type">All vehicles</th><th title="All financed vehicles as a % of all vehicles">Penetration</th></tr></thead><tbody>';
   rows.forEach(function(r, i) {
     h += '<tr class="fid-click' + (r.dealer === _fid.dealer ? ' fid-selected' : '') + '" onclick="fidPickDealer(' + i + ')"><td class="fid-muted">' + r.rank + '</td><td class="fid-l fid-stick fid-strong">' + escHtml(r.dealer) + '</td>' +
       '<td class="fid-l fid-muted">' + escHtml(r.city) + '</td><td class="fid-l fid-muted">' + escHtml(r.state) + '</td>' +
       '<td><span class="fid-inbar" style="width:' + Math.max(2, r.cases / max * 60).toFixed(0) + 'px"></span>' + fidFmt(r.cases) + '</td><td>' + fidPctTxt(r.share) + '</td>' +
       '<td' + (r.last ? '' : ' class="fid-zero"') + '>' + fidFmt(r.last) + '</td><td class="' + (r.mom == null ? 'fid-muted' : fidMomCls(r.mom)) + '">' + fidSigned(r.mom) + '</td>' +
-      '<td>' + fidFmt(r.financiers) + '</td><td class="fid-l">' + escHtml(r.top) + ' <span class="fid-muted">(' + fidFmt(r.topN) + ')</span></td></tr>';
+      '<td>' + fidFmt(r.financiers) + '</td><td class="fid-l">' + (r.top ? escHtml(r.top) + ' <span class="fid-muted">(' + fidFmt(r.topN) + ')</span>' : '<span class="fid-muted">—</span>') + '</td>' +
+      '<td' + (r.cash ? '' : ' class="fid-zero"') + '>' + fidFmt(r.cash) + '</td><td' + (r.nc ? '' : ' class="fid-zero"') + '>' + fidFmt(r.nc) + '</td><td class="fid-strong">' + fidFmt(r.all) + '</td><td>' + fidPctTxt(r.pen) + '</td></tr>';
   });
   box.innerHTML = h + '</tbody></table>' + (rows.length ? '' : '<p class="fid-empty">No dealer matches that search.</p>');
 }
