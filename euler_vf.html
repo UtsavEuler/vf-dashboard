@@ -8258,15 +8258,24 @@ var DP_CUSTOMER_TYPE_OPTS = ['Captive','MLO/DCO','Small Fleet Operator','Medium 
 // explaining why, so unusually high down payments are justified, not silent.
 var DP_HIGH_EDP_LIMIT = 250000;
 var DP_MAX_IRR = 30;          // IRR (%) above this is refused when an entry is created or edited
-var DP_HIGH_DP_ASK_LIMIT = 175000;   // Turbo only: above this Effective DP (₹1.75 lakh) the user must say WHY it is so high
-// A Turbo entry whose Effective DP is above ₹1.75 lakh must record whether that is the customer's own choice or
-// because the financier approved a low LTV. highDpByCustomer: 'true' = the customer is willingly paying it,
-// 'false' = it is due to the low LTV. It is stored ONLY when the question applies (Turbo and above the limit);
-// otherwise it is blank, so "not applicable" can never be mistaken for "answered No".
+// Above this Effective DP the user must say WHY it is so high. One limit per product:
+var DP_HIGH_DP_LIMITS = { 'Turbo': 175000, 'Storm': 225000, '3WC': 90000, '3WP': 70000 };
+// An entry above its product's limit must record whether that is the customer's own choice or because the financier
+// approved a low LTV. highDpByCustomer: 'true' = the customer is willingly paying it,
+// 'false' = it is due to the low LTV. It is stored ONLY when the question applies (a product with a limit and an
+// Effective DP above it); otherwise it is blank, so "not applicable" can never be mistaken for "answered No".
 function dpIsTurbo(product) { return String(product || '').trim().toLowerCase() === 'turbo'; }   // the product, so every Turbo variant counts
+// The limit family of a product: Storm TR, Storm LR and any other Storm variant count as Storm; Turbo, 3WC and 3WP by name.
+function dpHighDpFamily(product) {
+  var t = String(product || '').trim();
+  if (/^storm/i.test(t)) return 'Storm';
+  return Object.keys(DP_HIGH_DP_LIMITS).filter(function(f) { return f.toLowerCase() === t.toLowerCase(); })[0] || '';
+}
+function dpHighDpLimit(product) { var f = dpHighDpFamily(product); return f ? DP_HIGH_DP_LIMITS[f] : null; }
+function dpHighDpLimitsText() { return Object.keys(DP_HIGH_DP_LIMITS).map(function(f) { return f + ' ' + dpRupees(DP_HIGH_DP_LIMITS[f]); }).join(', '); }
 function dpHighDpApplies(product, effectiveDp) {
-  var edp = parseFloat(effectiveDp);
-  return dpIsTurbo(product) && !isNaN(edp) && edp > DP_HIGH_DP_ASK_LIMIT;
+  var edp = parseFloat(effectiveDp), lim = dpHighDpLimit(product);
+  return lim !== null && !isNaN(edp) && edp > lim;
 }
 // What the user has chosen in the form: the toggle (new entries, and entries already answered) or the Yes / No pair
 // (an old entry that has never been answered: neither is pre-selected, so "not answered" stays distinguishable).
@@ -9483,7 +9492,7 @@ function renderDPAnalysisHtml(entries) {
   html += '<div style="margin:-8px 0 24px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);">' +
     '<label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:var(--text);cursor:pointer;">' +
       '<input type="checkbox" id="dpAnalysisExcludeWilling" style="margin-top:2px;"' + (_dpAnalysisExcludeWilling ? ' checked' : '') + ' onchange="onDPAnalysisExcludeToggle(this.checked)">' +
-      '<span>Exclude entries where the Effective DP is above ' + dpRupees(DP_HIGH_DP_ASK_LIMIT) + ' and the customer paid it willingly ' +
+      '<span>Exclude entries where the Effective DP is above the product limit (' + dpHighDpLimitsText() + ') and the customer paid it willingly ' +
         '<span style="color:var(--text-muted);">(' + willingHigh.length + ' of ' + total + ' entries match)</span></span></label>' +
     (unansweredHigh ? '<div style="font-size:11px;color:#f59e0b;margin:6px 0 0 24px;">' + unansweredHigh + ' more ' + (unansweredHigh === 1 ? 'entry is' : 'entries are') + ' above the limit but not answered yet (shown as Pending), so ' + (unansweredHigh === 1 ? 'it is' : 'they are') + ' kept in.</div>' : '') +
     '</div>';
@@ -9491,7 +9500,7 @@ function renderDPAnalysisHtml(entries) {
     var keptEntries = entries.filter(function(r){ return willingHigh.indexOf(r) === -1; });
     var excludedByProduct = {};
     willingHigh.forEach(function(r){ var pn = String(dpVal(r.product)).trim() || '(no product)'; excludedByProduct[pn] = (excludedByProduct[pn]||0) + 1; });
-    html += '<div style="'+sectionStyle+'"><div style="'+titleStyle+'">1A. Excluding willingly-paid DP above ' + dpRupees(DP_HIGH_DP_ASK_LIMIT) + ': ' + keptEntries.length + ' of ' + total + ' entries <span style="font-weight:400;color:var(--text-muted);">(' + willingHigh.length + ' excluded)</span></div>';
+    html += '<div style="'+sectionStyle+'"><div style="'+titleStyle+'">1A. Excluding willingly-paid high DP: ' + keptEntries.length + ' of ' + total + ' entries <span style="font-weight:400;color:var(--text-muted);">(' + willingHigh.length + ' excluded)</span></div>';
     if (!willingHigh.length) {
       html += '<div style="'+subStyle+'">No entries are marked as a willingly-paid high DP here, so the averages are the same as in table 1.</div>';
     } else if (!keptEntries.length) {
@@ -9797,13 +9806,13 @@ function openDPEntryModal(seg, monthId, idx) {
     }
   });
 
-  // Turbo only: why is the Effective DP above ₹1.75 lakh? Shown (revealed only for Turbo) on every new entry and every edit.
+  // Why is the Effective DP above the product's limit? Shown (only for a product with a limit) on every new entry and every edit.
   //  - new entry, or an entry already answered: a toggle (new entries start at No).
   //  - an OLD entry that was never answered: a Yes / No pair with nothing pre-selected, and the answer is REQUIRED
   //    to save it while the question applies. The user has to choose; nothing is filled in on their behalf.
   var highDpStored = String(row.highDpByCustomer || '');
   var highDpPending = idx !== null && highDpStored !== 'true' && highDpStored !== 'false';
-  var highDpLimitTxt = dpRupees(DP_HIGH_DP_ASK_LIMIT);
+  var highDpLimitTxt = dpHighDpLimit(row.product) !== null ? dpRupees(dpHighDpLimit(row.product)) : dpHighDpLimitsText();
   body += '<div id="dpHighDpWrap" data-pending="' + (highDpPending ? '1' : '0') + '" style="display:none;grid-column:1 / -1;margin:0;padding:10px 12px;border:1px solid var(--border);border-radius:8px;">';
   if (highDpPending) {
     body += '<div style="font-size:13px;color:var(--text);font-weight:600;">Why is the DP high? <span style="color:var(--flag);">*</span></div>' +
@@ -9817,7 +9826,7 @@ function openDPEntryModal(seg, monthId, idx) {
         'Customer is willingly paying this high DP: <span id="dpHighDpState" style="font-weight:700;">No</span>' +
       '</label>';
   }
-  body += '<div style="font-size:11px;color:var(--text-muted);margin-top:4px;line-height:1.5;">Applies only when the Effective DP is above ' + highDpLimitTxt + '. ' +
+  body += '<div style="font-size:11px;color:var(--text-muted);margin-top:4px;line-height:1.5;">Applies only when the Effective DP is above <span id="dpHighDpLimitTxt">' + highDpLimitTxt + '</span>. ' +
       (highDpPending ? 'Choose Yes if the customer chooses to pay it, or No if the DP is high because the financier approved a low LTV.'
                      : 'Turn it ON if the customer chooses to pay it; leave it OFF if the DP is high because the financier approved a low LTV.') + '</div>' +
       '<div id="dpHighDpWarn" style="display:none;margin-top:8px;padding:8px 10px;border-radius:6px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.45);color:#f59e0b;font-size:12px;line-height:1.5;"></div>' +
@@ -9850,7 +9859,7 @@ function openDPEntryModal(seg, monthId, idx) {
 }
 
 // Shows the toggle for Turbo only (any variant), keeps its "Yes / No" word in step, and shows the warning while the
-// Effective DP is above ₹1.75 lakh. Runs whenever the product, the financier or the amounts change.
+// Effective DP is above its product limit. Runs whenever the product, the financier or the amounts change.
 function updateDPHighDpToggle() {
   var wrap = document.getElementById('dpHighDpWrap');
   if (!wrap) return;
@@ -9861,14 +9870,16 @@ function updateDPHighDpToggle() {
   // An old entry that was never answered shows the (required) question only while it actually applies, so editing
   // an old Turbo entry that is at or below the limit is not cluttered with a question it does not need.
   var applies = dpHighDpApplies(product, edp);
-  wrap.style.display = dpIsTurbo(product) && (!pending || applies) ? 'block' : 'none';
+  wrap.style.display = dpHighDpFamily(product) && (!pending || applies) ? 'block' : 'none';
+  var limEl = document.getElementById('dpHighDpLimitTxt');
+  if (limEl) limEl.textContent = dpHighDpLimit(product) !== null ? dpRupees(dpHighDpLimit(product)) : dpHighDpLimitsText();
   if (stateEl && cb) stateEl.textContent = cb.checked ? 'Yes' : 'No';
   var warn = document.getElementById('dpHighDpWarn');
   if (!warn) return;
   if (dpHighDpApplies(product, edp)) {
     var finEl = document.getElementById('dpModal_financier');
     var fin = finEl && finEl.value ? finEl.value : 'the chosen financier';
-    var limitTxt = dpRupees(DP_HIGH_DP_ASK_LIMIT);
+    var limitTxt = dpRupees(dpHighDpLimit(product));
     warn.textContent = pending
       ? '⚠ Effective DP is ' + dpRupees(parseFloat(edp)) + ', above ' + limitTxt + '. This entry was saved before the question existed, so it must be answered now before it can be saved: is the customer willingly paying this higher DP, or is it because ' + fin + ' approved a low LTV?'
       : '⚠ Effective DP is ' + dpRupees(parseFloat(edp)) + ', above ' + limitTxt + '. Please confirm the reason: is the customer willingly paying this higher DP, or is it because ' + fin +
@@ -10153,7 +10164,7 @@ function saveDPEntry() {
   }
   row.highDpByCustomer = dpResolveHighDpAnswer(row.product, row.effectiveDp, dpReadHighDpAnswer());
   if (!isNewEntry && dpHighDpApplies(row.product, row.effectiveDp) && !row.highDpByCustomer) {
-    // An existing Turbo entry above the limit that was never answered: the person editing it must answer first.
+    // An existing entry above its product's limit that was never answered: the person editing it must answer first.
     toast('⚠ Please answer: is the high DP (' + dpRupees(parseFloat(row.effectiveDp)) + ') the customer\'s own choice, or due to a low LTV approved by the financier?');
     var firstRadio = document.querySelector('input[name="dpHighDpChoice"]'); if (firstRadio) firstRadio.focus();
     updateDPHighDpToggle();
@@ -10181,7 +10192,7 @@ function saveDPEntry() {
   dpSaveAfterChecks(row);
 }
 
-// The last question before a NEW Turbo entry with an Effective DP above ₹1.75 lakh is saved: echo back the answer given
+// The last question before a NEW entry with an Effective DP above its product's limit is saved: echo back the answer given
 // to "why is the DP so high?" and ask the user to confirm it. The toggle defaults to No (low LTV), so without this a user
 // who ignored the warning would silently record "not the customer's choice".
 function dpSaveAfterChecks(row) {
@@ -10190,7 +10201,7 @@ function dpSaveAfterChecks(row) {
     var answer = row.highDpByCustomer === 'true'
       ? 'the customer is willingly paying this higher DP'
       : 'NOT the customer\'s choice: it is because ' + (row.financier || 'the financier') + ' approved a low LTV';
-    openDPConfirm('Effective DP is ' + dpRupees(parseFloat(row.effectiveDp)) + ', above ' + dpRupees(DP_HIGH_DP_ASK_LIMIT) + '. You have marked it as: ' + answer + '. Is that correct?',
+    openDPConfirm('Effective DP is ' + dpRupees(parseFloat(row.effectiveDp)) + ', above ' + dpRupees(dpHighDpLimit(row.product)) + ' (the limit for ' + dpHighDpFamily(row.product) + '). You have marked it as: ' + answer + '. Is that correct?',
       function() { proceedWithDPEntrySave(row); }, 'Yes, that is correct', 'btn-primary');
     return;
   }
@@ -10199,7 +10210,7 @@ function dpSaveAfterChecks(row) {
 
 // A customer can buy many vehicles and finance them with several financiers, each offering a different loan (so a different
 // DP). The answer to "why is the DP high?" therefore belongs to one customer + ONE financier: after an entry is answered,
-// offer that same answer to the customer's other Turbo entries with the SAME financier whose Effective DP is also above the
+// offer that same answer to the customer's other entries with the SAME financier whose Effective DP is also above its product's
 // limit. Entries financed by another financier, and entries at or below the limit, are never touched.
 function dpNormKey(v) { return String(v || '').trim().toLowerCase(); }
 function dpOfferHighDpAnswer(seg, monthId, row) {
@@ -10217,7 +10228,7 @@ function dpOfferHighDpAnswer(seg, monthId, row) {
              : (different ? ' (answered differently)' : ' (not answered yet)');
   var answerTxt = ans === 'true' ? 'the customer is willingly paying this higher DP' : 'NOT the customer\'s choice: it is because ' + row.financier + ' approved a low LTV';
   openDPConfirm(
-    row.customerName + ' has ' + n + ' other Turbo ' + word + ' financed by ' + row.financier + ' with an Effective DP above ' + dpRupees(DP_HIGH_DP_ASK_LIMIT) + detail +
+    row.customerName + ' has ' + n + ' other ' + word + ' financed by ' + row.financier + ' with an Effective DP above the limit for ' + (n === 1 ? 'its' : 'their') + ' product' + detail +
     '. Mark ' + (n === 1 ? 'it' : 'them') + ' too as: ' + answerTxt + '? Entries financed by other financiers are not changed.',
     async function() {
       var ids = targets.map(function(r){ return r['_id']; }), done = appBusyStart('Applying to ' + n + ' ' + word + '…');
@@ -10633,7 +10644,7 @@ function renderDPTable(seg, monthId) {
   DP_COLS.forEach(function(c){
     html += '<th style="'+thStyle+'">'+c.label+'</th>';
     if (c.key === 'financier') html += '<th style="'+thStyle+'">Self Finance</th>';
-    if (c.key === 'effectiveDp') html += '<th style="'+thStyle+'" title="Turbo, Effective DP above ₹1.75 lakh: Yes = the customer is willingly paying it; No = it is because of a low LTV approved by the financier">High DP by Customer</th>';
+    if (c.key === 'effectiveDp') html += '<th style="'+thStyle+'" title="Effective DP above the product limit (' + dpHighDpLimitsText() + '): Yes = the customer is willingly paying it; No = it is because of a low LTV approved by the financier">High DP by Customer</th>';
   });
   html += '<th style="'+thStyle+'width:70px;">Actions</th></tr></thead><tbody>';
 
@@ -13222,8 +13233,8 @@ function fidRender() {
   var c = _fid.c = fidCompute(), p = _fid;
   // as-of line
   var asof = document.getElementById('fidAsOf');
-  var latest = p.meta['Latest invoice date'], input = p.meta['Input'];
-  asof.textContent = latest ? 'Invoices up to ' + new Date(latest + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) + (input ? ' · Source: ' + input : '') : '';
+  var latest = p.meta['Latest invoice date'];
+  asof.textContent = latest ? 'Invoices up to ' + new Date(latest + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) + ' · Source: Coulson Data' : '';
   // filters
   var sel = document.getElementById('fidFin');
   sel.innerHTML = '<option value="">All financiers</option>' + c.finList.map(function(f) { return '<option value="' + escHtml(f) + '">' + escHtml(f) + '</option>'; }).join('');
