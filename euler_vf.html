@@ -2433,6 +2433,7 @@
           <option value="IF">Inventory funding (IF)</option>
         </select>
       </div>
+      <div id="taifSummaryScope" style="display:none;font-size:12px;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin-bottom:12px;"></div>
       <div id="taifSummaryTable"></div>
       <div id="taifSummaryInsights"></div>
       <div style="font-size:11px;color:var(--text-muted);margin-top:12px;line-height:1.6;">Amounts are in ₹ crore. Type is the funding program: TA (trade advance) or IF (inventory funding); a partner that offers both has a row for each. Pipeline is the total of mappings still in process (status Docs pending, Partial Docs Pending, Under review or Soft Approved), Approved is the total with status Approved, Activated is the total with status Activated, and Total is Approved plus Activated (Pipeline is not part of it). Dealers mapped counts every dealer mapped to that partner for that program, whatever the status; the All partners row counts each dealer once. In the insights, unique dealers are counted once per program even if several partners have them in pipeline, approved or activated.</div>
@@ -7326,7 +7327,7 @@ function taifBuildRows() {
     });
     return {
       key: k, dealer: String(d.dealer).trim(), location: String(d.location == null ? '' : d.location).trim(),
-      state: String(md.state || '').trim(), zone: String(md.zone || '').trim(), maps: mm
+      state: String(md.state || '').trim(), zone: String(md.zone || '').trim(), vfRm: String(md.vfRM || '').replace(/\s+/g, ' ').trim(), maps: mm
     };
   });
   rows.sort(function(a, b) { return taifByName(a.dealer, b.dealer) || taifByName(a.location, b.location); });
@@ -7340,9 +7341,19 @@ function taifBuildRows() {
 // passes all of them (a dealer with no mappings is therefore hidden while any
 // mapping filter is on). The rows, their summaries, the expanded panels and the
 // summary line then show just the matching mappings.
-var TAIF_FILTER_LABELS = { state: 'State', facility: 'Type', partner: 'Financier', status: 'Status' };
-var TAIF_FILTER_KEYS = ['state', 'facility', 'partner', 'status'];
-var _taifFilters = { state: [], facility: [], partner: [], status: [] };
+var TAIF_FILTER_LABELS = { state: 'State', vfRm: 'VF RM', facility: 'Type', partner: 'Financier', status: 'Status' };
+var TAIF_FILTER_KEYS = ['state', 'vfRm', 'facility', 'partner', 'status'];
+var _taifFilters = { state: [], vfRm: [], facility: [], partner: [], status: [] };
+// VF RM is about the dealer (the VF RM on its Dealer Master record), like State. A dealer with no VF RM there can be found
+// under this label. Names are matched ignoring capitals and extra spaces, so "Asha  Rao" and "asha rao" are one person.
+var TAIF_NO_RM = '(No VF RM assigned)';
+function taifRmNorm(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().toLowerCase(); }
+function taifRmMatches(rmName, selected) {
+  if (!selected || !selected.length) return true;
+  var n = taifRmNorm(rmName) || taifRmNorm(TAIF_NO_RM);
+  return selected.some(function(x) { return taifRmNorm(x) === n; });
+}
+function taifRmScopeText() { return _taifFilters.vfRm.length ? _taifFilters.vfRm.join(', ') : ''; }
 
 function taifMappingFilterActive() {
   return !!(_taifFilters.facility.length || _taifFilters.partner.length || _taifFilters.status.length);
@@ -7353,8 +7364,9 @@ function taifApplyFilters(rows) {
   var F = _taifFilters, mf = taifMappingFilterActive();
   var out = [];
   rows.forEach(function(r) {
-    if (q && (r.dealer + ' ' + r.location + ' ' + r.state).toLowerCase().indexOf(q) === -1) return;
+    if (q && (r.dealer + ' ' + r.location + ' ' + r.state + ' ' + r.vfRm).toLowerCase().indexOf(q) === -1) return;
     if (F.state.length && F.state.indexOf(r.state) === -1) return;
+    if (!taifRmMatches(r.vfRm, F.vfRm)) return;
     var vis = { TA: [], IF: [] };
     ['TA', 'IF'].forEach(function(f) {
       if (F.facility.length && F.facility.indexOf(f) === -1) return;
@@ -7382,8 +7394,16 @@ function taifFilterOptions() {
   var extra = uniq(state.taifMapping.map(function(m) { return taifCanonStatus(m.status); }))
     .filter(function(s) { return TAIF_STATUSES.indexOf(s) === -1; });
   var asOpts = function(a) { return a.map(function(v) { return { value: v, label: v }; }); };
+  // VF RMs on the dealers tracked here: one entry per person (first spelling seen), A to Z, then "no VF RM" if any dealer lacks one.
+  var rmSeen = {}, rmList = [], noRm = false;
+  rows.forEach(function(r) {
+    if (!r.vfRm) { noRm = true; return; }
+    var k = taifRmNorm(r.vfRm); if (!rmSeen[k]) { rmSeen[k] = 1; rmList.push(r.vfRm); }
+  });
+  rmList.sort(taifByName); if (noRm) rmList.push(TAIF_NO_RM);
   return {
     state: asOpts(uniq(rows.map(function(r) { return r.state; }))),
+    vfRm: asOpts(rmList),
     facility: TAIF_FACILITIES.map(function(f) { return { value: f.key, label: f.label }; }),
     partner: asOpts(partners),
     status: asOpts(TAIF_STATUSES.concat(extra))
@@ -7539,7 +7559,7 @@ function renderTAIFList() {
   var cell = function(r, f) { return taifFacilityShown(f) ? taifFacilitySummary(r.maps[f], mf) : '<span style="color:var(--text-muted);">—</span>'; };
   var html = '<div style="overflow-x:auto;border:1px solid var(--border);border-radius:10px;">' +
     '<table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr>' +
-    '<th style="' + thS + '">Dealer</th><th style="' + thS + '">State</th>' +
+    '<th style="' + thS + '">Dealer</th><th style="' + thS + '">State</th><th style="' + thS + '">VF RM</th>' +
     '<th style="' + thS + '">Trade advance (TA)</th><th style="' + thS + '">Inventory funding (IF)</th><th style="' + thS + '"></th></tr></thead><tbody>';
   rows.forEach(function(r, i) {
     var open = !!_taifExpanded[r.key];
@@ -7547,11 +7567,12 @@ function renderTAIFList() {
       '<td style="' + tdS + '"><span style="display:inline-block;width:14px;color:var(--text-muted);">' + (open ? '▾' : '▸') + '</span>' +
         '<strong>' + escHtml(r.dealer) + '</strong> <span style="color:var(--text-muted);">' + escHtml(r.location) + '</span></td>' +
       '<td style="' + tdS + 'color:var(--text-muted);">' + (r.state ? escHtml(r.state) : '—') + '</td>' +
+      '<td style="' + tdS + 'color:var(--text-muted);">' + (r.vfRm ? escHtml(r.vfRm) : '—') + '</td>' +
       '<td style="' + tdS + '">' + cell(r, 'TA') + '</td>' +
       '<td style="' + tdS + '">' + cell(r, 'IF') + '</td>' +
       '<td style="' + tdS + 'text-align:right;"><button class="taif-icon-btn" title="Remove dealer from TA/IF" onclick="event.stopPropagation();removeTAIFDealer(' + i + ')">🗑</button></td></tr>';
     if (open) {
-      html += '<tr><td colspan="5" style="padding:0 16px 16px 34px;background:var(--surface2);border-top:1px solid var(--border);">' + taifDetailHtml(r, i) + '</td></tr>';
+      html += '<tr><td colspan="6" style="padding:0 16px 16px 34px;background:var(--surface2);border-top:1px solid var(--border);">' + taifDetailHtml(r, i) + '</td></tr>';
     }
   });
   listEl.innerHTML = html + '</tbody></table></div>';
@@ -7889,7 +7910,12 @@ function removeTAIFPartner(i) {
 // dealers currently tracked on the page are counted, so this always agrees with it.
 function taifSummaryData(facility) {
   var tracked = {};
-  state.taifDealers.forEach(function(d) { if (d.dealer) tracked[taifKey(d)] = true; });
+  var rmScope = _taifFilters.vfRm.length ? taifMasterIndex() : null;      // the page's VF RM filter also decides whose dealers the Summary counts
+  state.taifDealers.forEach(function(d) {
+    if (!d.dealer) return;
+    if (rmScope && !taifRmMatches((rmScope[taifKey(d)] || {}).vfRM, _taifFilters.vfRm)) return;
+    tracked[taifKey(d)] = true;
+  });
   var parts = {};
   function bucket(name, fac) {
     var k = name + '\u0001' + fac;
@@ -7957,6 +7983,9 @@ function renderTAIFSummary() {
   var box = taifEl('taifSummaryTable');
   var data = taifSummaryData(taifEl('taifSummaryFacility').value);
   var insights = taifEl('taifSummaryInsights');
+  var scopeEl = taifEl('taifSummaryScope'), scope = taifRmScopeText();
+  scopeEl.style.display = scope ? '' : 'none';
+  scopeEl.innerHTML = scope ? 'Showing only the dealers of VF RM <strong>' + escHtml(scope) + '</strong>. Change this with the VF RM filter on the TA/IF page.' : '';
   if (!data.rows.length) {
     box.innerHTML = '<div class="empty-state"><div class="empty-icon">📊</div><div>No partners or mappings to summarise yet.</div></div>';
     insights.innerHTML = '';
@@ -8065,10 +8094,11 @@ function taifDateStamp(d) {
 function taifDetailRows(facility) {
   var out = [];
   taifBuildRows().forEach(function(r) {
+    if (!taifRmMatches(r.vfRm, _taifFilters.vfRm)) return;
     ['TA', 'IF'].forEach(function(f) {
       if (facility && f !== facility) return;
       r.maps[f].forEach(function(m) {
-        out.push({ dealer: r.dealer, location: r.location, state: r.state, zone: r.zone, facility: f,
+        out.push({ dealer: r.dealer, location: r.location, state: r.state, zone: r.zone, vfRm: r.vfRm, facility: f,
                    partner: String(m.financier == null ? '' : m.financier).trim(), status: taifCanonStatus(m.status),
                    limitCr: taifNum(m.limitCr) });
       });
@@ -8119,6 +8149,7 @@ function taifBuildSummaryWorkbook(ExcelJS, facility, generatedAt) {
   var when = generatedAt.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
   note('Generated: ' + when);
   note('Funding program shown: ' + facLabel);
+  if (taifRmScopeText()) note('Dealers shown: only those of VF RM ' + taifRmScopeText());
   note('Amounts are in ₹ crore. Approved = mappings with status Approved; Activated = status Activated; Total = Approved + Activated.');
   note('Pipeline = mappings still in process (status Docs pending, Partial Docs Pending, Under review or Soft Approved). It is not part of Total.');
   note('The dealer-wise detail behind these figures is on the "Dealer details" tab.');
@@ -8163,9 +8194,9 @@ function taifBuildSummaryWorkbook(ExcelJS, facility, generatedAt) {
     views: [{ state: 'frozen', ySplit: 1 }],
     pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 }
   });
-  [7, 34, 16, 18, 10, 8, 34, 20, 15].forEach(function(w, i) { ds.getColumn(i + 1).width = w; });
-  var DCOLS = ['Sr. No.', 'Dealer', 'Location', 'State', 'Zone', 'Type', 'Financing partner', 'Status', 'Limit (₹ cr.)'];
-  var CENTRED = { 1: true, 6: true, 9: true };       // Sr. No., Type and Limit are centred; text columns read better left
+  [7, 34, 16, 18, 10, 22, 8, 34, 20, 15].forEach(function(w, i) { ds.getColumn(i + 1).width = w; });
+  var DCOLS = ['Sr. No.', 'Dealer', 'Location', 'State', 'Zone', 'VF RM', 'Type', 'Financing partner', 'Status', 'Limit (₹ cr.)'];
+  var CENTRED = { 1: true, 7: true, 10: true };      // Sr. No., Type and Limit are centred; text columns read better left
   var dh = ds.addRow(DCOLS);
   dh.height = 28;
   for (var hc = 1; hc <= DCOLS.length; hc++) {
@@ -8175,15 +8206,15 @@ function taifBuildSummaryWorkbook(ExcelJS, facility, generatedAt) {
     hcell.alignment = { vertical: 'middle', horizontal: CENTRED[hc] ? 'center' : 'left', wrapText: true };
   }
   det.forEach(function(d, i) {
-    var row = ds.addRow([i + 1, d.dealer, d.location, d.state, d.zone, d.facility, d.partner, d.status,
+    var row = ds.addRow([i + 1, d.dealer, d.location, d.state, d.zone, d.vfRm, d.facility, d.partner, d.status,
                          d.limitCr === null ? null : rd(d.limitCr)]);
     row.getCell(1).numFmt = INT;
-    row.getCell(9).numFmt = '#,##0.00##';           // raw data: a limit of 0 reads 0.00, not a dash that could look like "blank"
+    row.getCell(10).numFmt = '#,##0.00##';          // raw data: a limit of 0 reads 0.00, not a dash that could look like "blank"
     for (var c = 1; c <= DCOLS.length; c++) {
       row.getCell(c).alignment = { vertical: 'middle', horizontal: CENTRED[c] ? 'center' : 'left' };
     }
   });
-  if (det.length) ds.autoFilter = 'A1:I' + (det.length + 1);
+  if (det.length) ds.autoFilter = 'A1:J' + (det.length + 1);
   else ds.addRow(['No partner mappings to list.']).getCell(1).font = { color: { argb: 'FF666666' }, italic: true };
   return wb;
 }
