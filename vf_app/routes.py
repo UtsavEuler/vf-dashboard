@@ -599,6 +599,65 @@ def create_app(config=None, adapter=None):
                             "dpirr_users", "error", started)
             raise
 
+    @app.route("/api/dpirr_users_reset_pin", methods=["POST"])
+    def dpirr_users_reset_pin():
+        """Admin sets a new PIN for a user who forgot theirs.
+
+        The PIN is stored only as a salted-by-name hash, so it can't be read
+        back; the only recovery is to overwrite it. The caller proves they are
+        an admin with their own PIN (there are no sessions in this app), and the
+        target keeps their name, role and createdAt. Cost: 1 read + 1 upsert,
+        regardless of how many users exist.
+        """
+        started = time.monotonic()
+        body = _json_body()
+        admin_name, admin_pin, name, new_pin = _require(
+            body, "adminName", "adminPin", "name", "newPin")
+        path = "/api/dpirr_users_reset_pin"
+        try:
+            ad = _adapter()
+            rows = ad.read("dpirr_users")
+
+            def _find(who):
+                return next((r for r in rows
+                             if r.get("name", "").strip().lower() == who.lower()),
+                            None)
+
+            admin = _find(admin_name)
+            if (not admin
+                    or admin.get("pinHash", "") !=
+                    sheets.hash_dpirr_pin(admin_name, admin_pin)):
+                _structured_log(path, "write", "dpirr_users", "rejected",
+                                started)
+                return jsonify({"ok": False, "error": "Incorrect admin PIN"})
+            if str(admin.get("isAdmin", "")).lower() != "true":
+                _structured_log(path, "write", "dpirr_users", "rejected",
+                                started)
+                return jsonify({"ok": False,
+                                "error": "Only admins can reset a PIN"})
+            target = _find(name)
+            if not target:
+                _structured_log(path, "write", "dpirr_users", "rejected",
+                                started)
+                return jsonify({"ok": False, "error": "User not found"})
+            if target.get("name", "").strip().lower() == \
+                    admin.get("name", "").strip().lower():
+                _structured_log(path, "write", "dpirr_users", "rejected",
+                                started)
+                return jsonify({"ok": False,
+                                "error": "Use Change PIN for your own account"})
+            ad.upsert("dpirr_users", {"name": target.get("name")}, {
+                "name": target.get("name"),
+                "pinHash": sheets.hash_dpirr_pin(target.get("name"), new_pin),
+                "isAdmin": target.get("isAdmin", ""),
+                "createdAt": target.get("createdAt", ""),
+            })
+            _structured_log(path, "write", "dpirr_users", "ok", started)
+            return jsonify({"ok": True, "name": target.get("name")})
+        except Exception:
+            _structured_log(path, "write", "dpirr_users", "error", started)
+            raise
+
     # ── Team view: one admin, a password, members and hierarchy ───────────
     # The Team view has a single user, "admin". Its password is kept in the
     # Team_Admin tab of the Google Sheet as a salted hash (never in the code,
