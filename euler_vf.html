@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Euler Motors — VF Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -42,7 +42,7 @@
     --shadow-md: 0 4px 20px rgba(0,0,0,0.6);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; line-height: 1.5; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: calc(100 * var(--vh)); font-size: 14px; line-height: 1.5; }
 
   /* ── HEADER ── */
   .header { background: var(--surface); color: var(--text); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 100; }
@@ -58,7 +58,7 @@
   /* ── PAGES ── */
   .page { display: none; }
   .page.active { display: block; }
-  .container { max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
+  .container { max-width: 2560px; margin: 0 auto; padding: 24px 20px; }
 
   /* ── SHARED COMPONENTS ── */
   .btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: var(--radius-sm); font-size: 13px; font-family: inherit; font-weight: 500; cursor: pointer; border: none; transition: all 0.15s; }
@@ -83,7 +83,7 @@
   .chevron { color: var(--text-hint); font-size: 14px; transition: transform 0.2s; flex-shrink: 0; }
   .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 200; align-items: center; justify-content: center; padding: 20px; }
   .modal-overlay.show { display: flex; }
-  .modal { background: var(--surface); border-radius: 14px; width: 100%; max-width: 520px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); overflow: hidden; animation: modal-in 0.18s ease; max-height: 90vh; overflow-y: auto; }
+  .modal { background: var(--surface); border-radius: 14px; width: 100%; max-width: 520px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); overflow: hidden; animation: modal-in 0.18s ease; max-height: calc(90 * var(--vh)); overflow-y: auto; }
   @keyframes modal-in { from { transform: translateY(8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
   .modal-header { padding: 20px 24px 16px; display: flex; align-items: flex-start; justify-content: space-between; position: sticky; top: 0; background: var(--surface); z-index: 1; border-bottom: 1px solid var(--border); }
   .modal-title { font-size: 16px; font-weight: 600; }
@@ -203,7 +203,7 @@
   /* ── STATS MODAL ── */
   .stats-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 300; align-items: center; justify-content: center; padding: 20px; }
   .stats-modal-overlay.show { display: flex; }
-  .stats-modal { background: var(--surface); border-radius: 14px; width: 100%; max-width: 820px; max-height: 90vh; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 24px 64px rgba(0,0,0,0.18); animation: modal-in 0.18s ease; }
+  .stats-modal { background: var(--surface); border-radius: 14px; width: 100%; max-width: 820px; max-height: calc(90 * var(--vh)); overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 24px 64px rgba(0,0,0,0.18); animation: modal-in 0.18s ease; }
   .stats-modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
   .stats-modal-title { font-size: 16px; font-weight: 600; }
   .stats-modal-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
@@ -282,18 +282,16 @@
 
   /* Modals — full screen on mobile */
   .modal-overlay { padding: 0; align-items: flex-end; }
-  .modal { max-width: 100% !important; border-radius: 16px 16px 0 0; max-height: 92vh; overflow-y: auto; }
+  .modal { border-radius: 16px 16px 0 0; max-height: calc(92 * var(--vh)); overflow-y: auto; }
   .modal-header { padding: 16px 16px 12px; }
   .modal-body { padding: 12px 16px; }
   .modal-footer { padding: 12px 16px; }
 
   /* Stats modal */
-  .stats-modal { max-width: 100% !important; border-radius: 16px 16px 0 0; }
+  .stats-modal { border-radius: 16px 16px 0 0; }
   .stats-modal-body { padding: 16px; }
   .stats-grid { grid-template-columns: 1fr; gap: 14px; }
 
-  /* FI Policy modal */
-  .modal[style*="560px"] { max-width: 100% !important; }
 
   /* Tables — horizontal scroll wrapper */
   .dealer-table { font-size: 11px; }
@@ -324,6 +322,7 @@
   #fip_tab_ind, #fip_tab_co { font-size: 12px; padding: 10px 8px; }
 
   /* Form grids in modals — single column on mobile */
+  @media (max-width: 600px) {
   .modal-body [style*="grid-template-columns:1fr 1fr"],
   .modal-body [style*="grid-template-columns: 1fr 1fr"],
   .modal-body [style*="grid-template-columns:1fr 1fr 1fr"],
@@ -331,6 +330,7 @@
   .modal-body [style*="grid-template-columns:repeat(2"],
   .modal-body [style*="grid-template-columns:repeat(3"],
   .modal-body [style*="grid-template-columns:repeat(4"] { grid-template-columns: 1fr !important; }
+  }
 
   /* Coverage items */
   .coverage-grid { grid-template-columns: 1fr 1fr; }
@@ -715,7 +715,7 @@
   .tm-exp:hover { color: var(--text); border-color: var(--accent); }
   .tm-split { display: flex; gap: 14px; align-items: flex-start; }
   .tm-split > .tm-orgwrap { flex: 1 1 auto; min-width: 0; }
-  .tm-drawer { flex: 0 0 340px; width: 340px; max-width: 100%; position: sticky; top: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 44px 16px 16px; box-sizing: border-box; max-height: calc(100vh - 24px); overflow-y: auto; }
+  .tm-drawer { flex: 0 0 340px; width: 340px; max-width: 100%; position: sticky; top: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 44px 16px 16px; box-sizing: border-box; max-height: calc(calc(100 * var(--vh)) - 24px); overflow-y: auto; }
   .tm-drawer .tm-panel { border: 0; padding: 0; background: transparent; }
   @media (max-width: 900px) { .tm-split { flex-direction: column; } .tm-drawer { flex-basis: auto; width: 100%; position: static; max-height: none; } }
   .tm-x { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface2); color: var(--text-muted); font-size: 16px; line-height: 1; cursor: pointer; }
@@ -825,6 +825,94 @@
   .fid-defs { font-size: 12px; color: var(--text-muted); margin-bottom: 24px; }
   .fid-defs summary { cursor: pointer; color: var(--text); }
   .fid-defs ul { margin: 8px 0 0; padding-left: 1.2em; line-height: 1.7; }
+
+  /* ══════════════════════════════════════════════
+     RESPONSIVE LAYER — phones (Android / iOS), tablets, laptops, monitors, TVs.
+     Phone ≤600px · tablet 601–1099px · laptop/desktop 1100px+ · large screens are scaled up (see bottom).
+  ══════════════════════════════════════════════ */
+  /* Viewport units, corrected for the zoom used on large screens (vh/vw are not scaled by CSS zoom, layout pixels are) */
+  :root { --vw: 1vw; --vh: 1vh; }
+  @supports (height: 100dvh) { :root { --dvh: 1dvh; } }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  img, svg, video, canvas { max-width: 100%; }
+  .container { width: 100%; padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+  .header { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+  .page-header > div, .page-header, .toolbar > *, .page-title, .page-sub { min-width: 0; }
+  .toolbar > .toolbar-title { min-width: 160px; }
+  .page-title, .page-sub { overflow-wrap: anywhere; }
+
+  /* Pop-ups: the width each one asks for, never wider than the screen; bottom sheet on phones */
+  @supports (height: 100dvh) {
+    .modal { max-height: calc(90 * var(--dvh)); }
+    .stats-modal { max-height: calc(90 * var(--dvh)); }
+    body { min-height: calc(100 * var(--dvh)); }
+  }
+  .modal-overlay, .confirm-modal-overlay { padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
+  .toast { max-width: calc(calc(100 * var(--vw)) - 24px); }
+
+  /* Tablet and small laptops: the menu scrolls sideways inside the header instead of pushing the whole page wider */
+  @media (min-width: 601px) and (max-width: 1279px) {
+    .header { gap: 10px; }
+    .header-left { flex: 1 1 auto; min-width: 0; }
+    .header-nav { flex: 1 1 auto; min-width: 0; overflow-x: auto !important; white-space: nowrap !important; width: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .header-nav::-webkit-scrollbar { display: none; }
+    .nav-btn { flex-shrink: 0; white-space: nowrap; }
+    .save-indicator { flex-shrink: 0; }
+  }
+  @media (min-width: 601px) and (max-width: 1099px) { #saveLabel { display: none; } }
+
+  .health-picker { flex-wrap: wrap !important; }
+  .health-picker-opt { min-width: 0; }
+  /* Blocks that must not push the page wider than the screen */
+  #fidMix { overflow-x: auto; max-width: 100%; }
+  #snapshotContent [style*="flex:0 0 auto"] { flex: 0 1 auto !important; max-width: 100%; min-width: 0; }
+  #pageTeam .tm-split, #pageTeam .tm-orgwrap { min-width: 0; max-width: 100%; }
+
+  /* Phones */
+  @media (max-width: 600px) {
+    .modal, .stats-modal, .confirm-modal { max-width: 100% !important; }
+    .modal-overlay, .confirm-modal-overlay { padding-left: 0; padding-right: 0; padding-bottom: env(safe-area-inset-bottom); }
+    .modal-footer { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+    .toast { bottom: max(16px, env(safe-area-inset-bottom)); }
+    .page-header { flex-direction: column; align-items: stretch !important; }
+    #pageDPIRR .page-header > div:last-child { flex-wrap: wrap; row-gap: 8px; }
+    .tm-orgwrap, .tm-split > * { min-width: 0; max-width: 100%; }
+    .toolbar .btn, .toolbar select, .toolbar input { max-width: 100%; }
+  }
+  /* iOS Safari zooms the page when a field under 16px gets focus: keep fields at 16px on phones */
+  @media (max-width: 600px) {
+    input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea { font-size: 16px !important; }
+  }
+  /* Finger-sized tap targets on touch screens */
+  @media (pointer: coarse) {
+    .btn, .nav-btn, .toggle-btn, .filter-select, .form-select, .multi-filter-btn, .fid-seg button, .fid-chip-tog, .fid-link, .modal-close, .health-picker-opt { min-height: 40px; }
+    .btn-sm { min-height: 36px; }
+    .multi-filter-item, .dealer-picker-opt { min-height: 40px; }
+    .fid-secbtn { width: 32px; height: 32px; }
+    input[type=checkbox], input[type=radio] { width: 18px; height: 18px; }
+  }
+
+  /* Large screens (4K monitors, TVs): scale the whole interface up so text stays readable, keeping about 1900–2100 layout pixels */
+  @media (min-width: 2400px) { html { zoom: 1.25; } :root { --vw: calc(1vw / 1.25); --vh: calc(1vh / 1.25); } @supports (height: 100dvh) { :root { --dvh: calc(1dvh / 1.25); } } }
+  @media (min-width: 2880px) { html { zoom: 1.5; } :root { --vw: calc(1vw / 1.5); --vh: calc(1vh / 1.5); } @supports (height: 100dvh) { :root { --dvh: calc(1dvh / 1.5); } } }
+  @media (min-width: 3400px) { html { zoom: 1.75; } :root { --vw: calc(1vw / 1.75); --vh: calc(1vh / 1.75); } @supports (height: 100dvh) { :root { --dvh: calc(1dvh / 1.75); } } }
+  @media (min-width: 3840px) { html { zoom: 2; } :root { --vw: calc(1vw / 2); --vh: calc(1vh / 2); } @supports (height: 100dvh) { :root { --dvh: calc(1dvh / 2); } } }
+  @media (min-width: 5000px) { html { zoom: 2.6; } :root { --vw: calc(1vw / 2.6); --vh: calc(1vh / 2.6); } @supports (height: 100dvh) { :root { --dvh: calc(1dvh / 2.6); } } }
+  @media (min-width: 7000px) { html { zoom: 4; } :root { --vw: calc(1vw / 4); --vh: calc(1vh / 4); } @supports (height: 100dvh) { :root { --dvh: calc(1dvh / 4); } } }
+
+  /* ── Pop-up widths scale with the screen instead of a fixed maximum ──────
+     Content-heavy pop-ups (Add Entry, Analysis, TA/IF Summary, Dealer Stats) take
+     --modal-xl % of the screen width; form pop-ups take --modal-lg %. Each keeps
+     its old pixel width (--mw) as a floor on small screens, and is capped to
+     the screen. Small dialogs (PIN, confirm, delete, single-field) stay compact. */
+  :root { --modal-xl: 80; --modal-lg: 60; }
+  .modal.modal-xl { width: max(var(--mw, 820px), calc(var(--modal-xl) * var(--vw))); max-width: 100%; }
+  .modal.modal-lg { width: max(var(--mw, 520px), calc(var(--modal-lg) * var(--vw))); max-width: 100%; }
+  .stats-modal { width: max(820px, calc(var(--modal-xl) * var(--vw))); max-width: 100%; }
+  /* Add Entry form: 2 columns, 3 once the pop-up is wide, 1 on phones */
+  .dp-entry-grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 1200px) { .dp-entry-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 600px)  { .dp-entry-grid { grid-template-columns: minmax(0, 1fr); } }
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
@@ -1164,7 +1252,7 @@
 
 <!-- ── ADD/EDIT FINANCIER MASTER MODAL ── -->
 <div class="modal-overlay" id="finMasterModalOverlay">
-  <div class="modal" style="max-width:600px;">
+  <div class="modal modal-lg" style="--mw:600px;">
     <div class="modal-header">
       <div><div class="modal-title" id="finMasterModalTitle">Add Financier</div><div class="modal-sub" id="finMasterModalSub"></div></div>
       <button class="modal-close" onclick="closeFinancierMasterModal()">×</button>
@@ -1182,9 +1270,6 @@
           <label class="form-label">Category <span style="color:var(--flag);">*</span></label>
           <select class="form-select" id="fm_category"><option value="">— Select —</option></select>
         </div>
-        <div class="form-group" style="margin:0;">
-          <label class="form-label">Instruments <span style="color:var(--flag);">*</span></label>
-</div>
         <div class="form-group" style="margin:0;"><label class="form-label">Priority <span id="fm_priority_star" style="color:var(--flag);">*</span></label>
           <select class="form-select" id="fm_priority">
             <option value="">— Select —</option>
@@ -1192,7 +1277,7 @@
             <option value="P2">P2</option>
           </select>
         </div>
-        <div class="form-group" style="margin:0;"><label class="form-label">Instruments</label>
+        <div class="form-group" style="margin:0;"><label class="form-label">Instruments <span style="color:var(--flag);">*</span></label>
           <select class="form-select" id="fm_instruments">
             <option value="">— Select —</option>
             <option value="OL">OL</option>
@@ -1258,7 +1343,6 @@
           </select>
         </div>
         </div>
-      </div>
 
       <!-- Section: Details -->
       <div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:10px;">Details</div>
@@ -1395,7 +1479,7 @@
 
 <!-- ── ADD/EDIT DEALER MASTER MODAL ── -->
 <div class="modal-overlay" id="dealerMasterModalOverlay">
-  <div class="modal" style="max-width:640px;">
+  <div class="modal modal-lg" style="--mw:640px;">
     <div class="modal-header">
       <div><div class="modal-title" id="dealerMasterModalTitle">Add Dealer</div><div class="modal-sub" id="dealerMasterModalSub">Fields marked * are mandatory</div></div>
       <button class="modal-close" onclick="closeDealerMasterModal()">×</button>
@@ -1503,7 +1587,7 @@
 
 <!-- ── FI POLICY MODAL ── -->
 <div class="modal-overlay" id="fiPolicyModalOverlay" style="z-index:250;">
-  <div class="modal" style="max-width:560px;position:relative;">
+  <div class="modal modal-lg" style="--mw:560px;position:relative;">
 
     <!-- Close button -->
     <button onclick="closeFIPolicyModal()" style="position:absolute;top:14px;right:16px;background:none;border:none;font-size:22px;cursor:pointer;color:var(--text-hint);line-height:1;z-index:1;">×</button>
@@ -1522,7 +1606,7 @@
       <button id="fip_tab_co"  onclick="switchFIPTab('co')"  style="flex:1;padding:12px 16px;border:none;background:none;border-bottom:2px solid transparent;font-size:13px;font-weight:500;color:var(--text-muted);cursor:pointer;margin-bottom:-2px;transition:all 0.15s;">🏢 Company Owned</button>
     </div>
 
-    <div class="modal-body" style="padding:0;max-height:65vh;overflow-y:auto;">
+    <div class="modal-body" style="padding:0;max-height:calc(65 * var(--vh));overflow-y:auto;">
 
       <!-- ── INDIVIDUAL PANEL ── -->
       <div id="fip_panel_ind">
@@ -2007,6 +2091,32 @@
 </div>
 </div>
 
+<!-- Reset User PIN Modal (admin sets a new PIN for someone who forgot theirs) -->
+<div class="modal-overlay" id="dpResetPinOverlay" style="display:none;">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-header"><div class="modal-title">🔑 Reset PIN</div><button class="modal-close" onclick="closeResetUserPin()">✕</button></div>
+    <div class="modal-body">
+      <div style="font-size:13px;color:var(--text);margin-bottom:14px;" id="dpResetPinMessage"></div>
+      <div class="form-group" style="margin:0 0 12px;">
+        <label class="form-label">New PIN for this user</label>
+        <input type="password" inputmode="numeric" autocomplete="new-password" class="form-select" id="dpResetPinNew" placeholder="New PIN">
+      </div>
+      <div class="form-group" style="margin:0 0 12px;">
+        <label class="form-label">Confirm new PIN</label>
+        <input type="password" inputmode="numeric" autocomplete="new-password" class="form-select" id="dpResetPinConfirm" placeholder="Confirm new PIN">
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label class="form-label">Your Admin PIN</label>
+        <input type="password" inputmode="numeric" autocomplete="off" class="form-select" id="dpResetPinAdmin" placeholder="Enter your PIN to confirm" onkeydown="if(event.key==='Enter') submitResetUserPin()">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeResetUserPin()">Cancel</button>
+      <button class="btn btn-primary" id="dpResetPinSubmit" onclick="submitResetUserPin()">Reset PIN</button>
+    </div>
+  </div>
+</div>
+
 <!-- Delete User Confirm Modal (requires the ADMIN's own PIN) -->
 <div class="modal-overlay" id="dpDeleteUserOverlay" style="display:none;">
   <div class="modal" style="max-width:400px;">
@@ -2054,7 +2164,7 @@
 
 <!-- FI Dashboard: upload new data -->
 <div class="modal-overlay" id="fidUploadOverlay">
-  <div class="modal" style="width:520px;max-width:94vw;">
+  <div class="modal" style="width:520px;max-width:calc(94 * var(--vw));">
     <div class="modal-header">
       <div><div class="modal-title">Upload new data</div><div class="modal-sub">Replaces the data behind every chart and table on the FI Dashboard, for everyone. Needs the admin password.</div></div>
       <button class="modal-close" onclick="fidCloseUpload()">×</button>
@@ -2078,7 +2188,7 @@
 
 <!-- Team: admin sign-in -->
 <div class="modal-overlay" id="teamSignInOverlay">
-  <div class="modal" style="width:420px;max-width:94vw;">
+  <div class="modal" style="width:420px;max-width:calc(94 * var(--vw));">
     <div class="modal-header">
       <div><div class="modal-title">Admin sign-in</div><div class="modal-sub">Needed only to change the Team structure. Everyone can view it.</div></div>
       <button class="modal-close" onclick="closeTeamSignIn()">×</button>
@@ -2094,7 +2204,7 @@
 
 <!-- Team: add / edit member -->
 <div class="modal-overlay" id="teamMemberOverlay">
-  <div class="modal" style="max-width:600px;">
+  <div class="modal modal-lg" style="--mw:600px;">
     <div class="modal-header">
       <div><div class="modal-title" id="teamMemberTitle">Add Team Member</div><div class="modal-sub" id="teamMemberSub">Fields marked * are mandatory</div></div>
       <button class="modal-close" onclick="closeTeamMember()">×</button>
@@ -2211,7 +2321,7 @@
 
 <!-- DP/IRR Entry Modal -->
 <div class="modal-overlay" id="dpEntryOverlay" style="display:none;">
-  <div class="modal" style="max-width:860px;max-height:90vh;overflow-y:auto;">
+  <div class="modal modal-xl" style="--mw:860px;max-height:calc(90 * var(--vh));overflow-y:auto;">
     <div class="modal-header"><div class="modal-title" id="dpEntryTitle">Add Entry</div><button class="modal-close" onclick="closeDPEntry()">✕</button></div>
     <div class="modal-body" id="dpEntryBody"></div>
     <div class="modal-footer">
@@ -2253,7 +2363,7 @@
 
 <!-- DP/IRR Model Modal -->
 <div class="modal-overlay" id="dpModelModalOverlay" style="display:none;">
-  <div class="modal" style="width:420px;max-width:94vw;">
+  <div class="modal" style="width:420px;max-width:calc(94 * var(--vw));">
     <div class="modal-header"><div class="modal-title" id="dpModelModalTitle">Add Model</div><button class="modal-close" onclick="closeDPModelModal()">✕</button></div>
     <div class="modal-body">
       <input type="hidden" id="dpModelProduct">
@@ -2272,7 +2382,7 @@
 
 <!-- DP/IRR Variant Modal -->
 <div class="modal-overlay" id="dpVariantModalOverlay" style="display:none;">
-  <div class="modal" style="width:420px;max-width:94vw;">
+  <div class="modal" style="width:420px;max-width:calc(94 * var(--vw));">
     <div class="modal-header"><div class="modal-title" id="dpVariantModalTitle">Add Variant</div><button class="modal-close" onclick="closeDPVariantModal()">✕</button></div>
     <div class="modal-body">
       <input type="hidden" id="dpVariantProduct">
@@ -2329,7 +2439,7 @@
 
 <!-- DP/IRR Analysis Modal -->
 <div class="modal-overlay" id="dpAnalysisOverlay" style="display:none;">
-  <div class="modal" style="max-width:920px;max-height:88vh;overflow-y:auto;">
+  <div class="modal modal-xl" style="--mw:920px;max-height:calc(88 * var(--vh));overflow-y:auto;">
     <div class="modal-header"><div class="modal-title">📊 DP/IRR Analysis</div><button class="modal-close" onclick="closeDPAnalysisModal()">✕</button></div>
     <div class="modal-body">
       <div id="dpAnalysisTabs" style="display:flex;gap:6px;margin-bottom:16px;border-bottom:1px solid var(--border);">
@@ -2423,7 +2533,7 @@
 
 <!-- TA/IF: Map Partner Modal -->
 <div class="modal-overlay" id="taifMappingOverlay" style="display:none;">
-  <div class="modal" style="max-width:520px;">
+  <div class="modal modal-lg" style="--mw:520px;">
     <div class="modal-header"><div class="modal-title" id="taifMappingTitle">Map partner</div><button class="modal-close" onclick="closeTAIFMappingModal()">✕</button></div>
     <div class="modal-body">
       <div id="taifMappingContext" style="font-size:12px;color:var(--text-muted);margin-bottom:14px;"></div>
@@ -2456,7 +2566,7 @@
 
 <!-- TA/IF: Manage Partners Modal -->
 <div class="modal-overlay" id="taifPartnersOverlay" style="display:none;">
-  <div class="modal" style="max-width:640px;max-height:88vh;overflow-y:auto;">
+  <div class="modal modal-lg" style="--mw:640px;max-height:calc(88 * var(--vh));overflow-y:auto;">
     <div class="modal-header"><div class="modal-title">⚙ TA/IF financing partners</div><button class="modal-close" onclick="closeTAIFPartnersModal()">✕</button></div>
     <div class="modal-body" id="taifPartnersBody"></div>
     <div class="modal-footer">
@@ -2467,7 +2577,7 @@
 
 <!-- TA/IF: Summary Modal -->
 <div class="modal-overlay" id="taifSummaryOverlay" style="display:none;">
-  <div class="modal" style="max-width:820px;max-height:88vh;overflow-y:auto;">
+  <div class="modal modal-xl" style="--mw:820px;max-height:calc(88 * var(--vh));overflow-y:auto;">
     <div class="modal-header"><div class="modal-title">📊 TA/IF summary by financing partner</div><button class="modal-close" onclick="closeTAIFSummaryModal()">✕</button></div>
     <div class="modal-body">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
@@ -2481,7 +2591,7 @@
       <div id="taifSummaryScope" style="display:none;font-size:12px;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin-bottom:12px;"></div>
       <div id="taifSummaryTable"></div>
       <div id="taifSummaryInsights"></div>
-      <div style="font-size:11px;color:var(--text-muted);margin-top:12px;line-height:1.6;">Amounts are in ₹ crore. Type is the funding program: TA (trade advance) or IF (inventory funding); a partner that offers both has a row for each. Pipeline is the total of mappings still in process (status Docs pending, Partial Docs Pending, Under review or Soft Approved), Approved is the total with status Approved, Activated is the total with status Activated, and Total is Approved plus Activated (Pipeline is not part of it). Dealers mapped counts every dealer mapped to that partner for that program, whatever the status; the All partners row counts each dealer once. In the insights, unique dealers are counted once per program even if several partners have them in pipeline, approved or activated.</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:12px;line-height:1.6;">Amounts are in ₹ crore. Type is the funding program: TA (trade advance) or IF (inventory funding); a partner that offers both has a row for each. Pipeline is the total of mappings still in process (status Docs pending, Partial Docs Pending, Under review or Soft Approved), Approved is the total with status Approved, Activated is the total with status Activated, and Total is Approved plus Activated (Pipeline is not part of it). Active dealers counts the dealers mapped to that partner for that program whose status is Pipeline, Approved or Activated, so it ties to those three columns. Not active dealers counts the dealers mapped whose status is Not started, Rejected, Dealer not interested, On hold or Dropped after Approval, so nothing mapped disappears from the table. The All partners row counts each dealer once per column; a dealer who is active with one partner and not active with another appears in both columns. In the insights, unique dealers are counted once per program even if several partners have them in pipeline, approved or activated.</div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-primary" id="taifSummaryXlsBtn" onclick="downloadTAIFSummary()" title="Download this summary, with the dealer-wise detail on a second tab, as an Excel file you can email">⬇ Download Excel</button>
@@ -2532,7 +2642,7 @@
 
 <!-- ── ADD/EDIT FINANCIER MODAL ── -->
 <div class="modal-overlay" id="modalOverlay">
-  <div class="modal">
+  <div class="modal modal-lg" style="--mw:520px;">
     <div class="modal-header">
       <div><div class="modal-title" id="modalTitle">Add Financier</div><div class="modal-sub" id="modalSub"></div></div>
       <button class="modal-close" onclick="closeModal()">×</button>
@@ -7964,7 +8074,7 @@ function taifSummaryData(facility) {
   var parts = {};
   function bucket(name, fac) {
     var k = name + '\u0001' + fac;
-    if (!parts[k]) parts[k] = { partner: name, facility: fac, all: {}, pipe: {}, appr: {}, act: {}, pipeCr: 0, apprCr: 0, actCr: 0 };
+    if (!parts[k]) parts[k] = { partner: name, facility: fac, live: {}, closed: {}, pipe: {}, appr: {}, act: {}, pipeCr: 0, apprCr: 0, actCr: 0 };
     return parts[k];
   }
   // Every partner is listed for each program it offers (even with nothing mapped).
@@ -7976,7 +8086,7 @@ function taifSummaryData(facility) {
       if (taifTrue(p[f === 'TA' ? 'offersTA' : 'offersIF'])) bucket(n, f);
     });
   });
-  var tot = { all: {}, pipe: {}, appr: {}, act: {}, pipeCr: 0, apprCr: 0, actCr: 0 };
+  var tot = { live: {}, closed: {}, pipe: {}, appr: {}, act: {}, pipeCr: 0, apprCr: 0, actCr: 0 };
   state.taifMapping.forEach(function(m) {
     var f = String(m.facility == null ? '' : m.facility).trim().toUpperCase();
     if (f !== 'TA' && f !== 'IF') return;
@@ -7988,13 +8098,13 @@ function taifSummaryData(facility) {
     var b = bucket(name, f);
     var st = taifCanonStatus(m.status);              // same tidy-up of case and the old "Soft approval" name as everywhere else
     var v = taifNum(m.limitCr) || 0;
-    b.all[k] = true; tot.all[k] = true;
-    if (st === 'Approved') { b.appr[k] = true; tot.appr[k] = true; b.apprCr += v; tot.apprCr += v; }
-    else if (st === 'Activated') { b.act[k] = true; tot.act[k] = true; b.actCr += v; tot.actCr += v; }
-    else if (taifIsPipeline(st)) { b.pipe[k] = true; tot.pipe[k] = true; b.pipeCr += v; tot.pipeCr += v; }
+    if (st === 'Approved') { b.appr[k] = b.live[k] = true; tot.appr[k] = tot.live[k] = true; b.apprCr += v; tot.apprCr += v; }
+    else if (st === 'Activated') { b.act[k] = b.live[k] = true; tot.act[k] = tot.live[k] = true; b.actCr += v; tot.actCr += v; }
+    else if (taifIsPipeline(st)) { b.pipe[k] = b.live[k] = true; tot.pipe[k] = tot.live[k] = true; b.pipeCr += v; tot.pipeCr += v; }
+    else { b.closed[k] = true; tot.closed[k] = true; }     // Rejected, Dealer not interested, On hold, Dropped after Approval, or a status this page doesn't know
   });
   function shape(name, fac, b) {
-    return { partner: name, facility: fac, dealers: Object.keys(b.all).length,
+    return { partner: name, facility: fac, dealers: Object.keys(b.live).length, closedDealers: Object.keys(b.closed).length,
              pipeDealers: Object.keys(b.pipe).length, pipeCr: b.pipeCr,
              apprDealers: Object.keys(b.appr).length, apprCr: b.apprCr,
              actDealers: Object.keys(b.act).length, actCr: b.actCr, totalCr: b.apprCr + b.actCr };   // Total = Approved + Activated; Pipeline is not sanctioned money, so it is not in it
@@ -8011,6 +8121,7 @@ function taifSummaryData(facility) {
   return { rows: rows, total: shape('All partners', facility || 'TA + IF', tot) };
 }
 
+function taifClosedCell(n) { return n ? String(n) : '<span style="color:var(--text-muted);">—</span>'; }
 function taifSummaryCell(cr, n) {
   if (!n) return '<span style="color:var(--text-muted);">—</span>';
   return taifCr(cr) + ' <span style="color:var(--text-muted);font-size:11px;">(' + n + ' dealer' + (n === 1 ? '' : 's') + ')</span>';
@@ -8042,7 +8153,8 @@ function renderTAIFSummary() {
     '<table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr>' +
     '<th style="' + thS + 'text-align:left;">Financing partner</th>' +
     '<th style="' + thS + 'text-align:left;">Type</th>' +
-    '<th style="' + thS + 'text-align:right;">Dealers mapped</th>' +
+    '<th style="' + thS + 'text-align:right;" title="Dealers with a mapping that is in Pipeline, Approved or Activated">Active dealers</th>' +
+    '<th style="' + thS + 'text-align:right;" title="Dealers mapped but not live: status Not started, Rejected, Dealer not interested, On hold or Dropped after Approval">Not active dealers</th>' +
     '<th style="' + thS + 'text-align:right;">Pipeline (₹ cr.)</th>' +
     '<th style="' + thS + 'text-align:right;">Approved (₹ cr.)</th>' +
     '<th style="' + thS + 'text-align:right;">Activated (₹ cr.)</th>' +
@@ -8051,6 +8163,7 @@ function renderTAIFSummary() {
     html += '<tr><td style="' + tdS + 'font-weight:600;">' + escHtml(r.partner) + '</td>' +
       '<td style="' + tdS + '">' + taifTypeBadge(r.facility) + '</td>' +
       '<td style="' + tdS + 'text-align:right;">' + r.dealers + '</td>' +
+      '<td style="' + tdS + 'text-align:right;">' + taifClosedCell(r.closedDealers) + '</td>' +
       '<td style="' + tdS + 'text-align:right;">' + taifSummaryCell(r.pipeCr, r.pipeDealers) + '</td>' +
       '<td style="' + tdS + 'text-align:right;">' + taifSummaryCell(r.apprCr, r.apprDealers) + '</td>' +
       '<td style="' + tdS + 'text-align:right;">' + taifSummaryCell(r.actCr, r.actDealers) + '</td>' +
@@ -8060,6 +8173,7 @@ function renderTAIFSummary() {
   html += '<tr><td style="' + totS + '">' + escHtml(t.partner) + '</td>' +
     '<td style="' + totS + '">' + taifTypeBadge(t.facility) + '</td>' +
     '<td style="' + totS + 'text-align:right;">' + t.dealers + '</td>' +
+    '<td style="' + totS + 'text-align:right;">' + taifClosedCell(t.closedDealers) + '</td>' +
     '<td style="' + totS + 'text-align:right;">' + taifSummaryCell(t.pipeCr, t.pipeDealers) + '</td>' +
     '<td style="' + totS + 'text-align:right;">' + taifSummaryCell(t.apprCr, t.apprDealers) + '</td>' +
     '<td style="' + totS + 'text-align:right;">' + taifSummaryCell(t.actCr, t.actDealers) + '</td>' +
@@ -8171,7 +8285,7 @@ function taifBuildSummaryWorkbook(ExcelJS, facility, generatedAt) {
   var wb = new ExcelJS.Workbook();
   wb.creator = 'Euler VF Dashboard';
   var ws = wb.addWorksheet('TA-IF Summary', { pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
-  [38, 20, 15, 17, 17, 17, 17, 17, 17, 17].forEach(function(w, i) { ws.getColumn(i + 1).width = w; });
+  [38, 20, 15, 17, 17, 17, 17, 17, 17, 17, 17].forEach(function(w, i) { ws.getColumn(i + 1).width = w; });
 
   function header(values) {
     var row = ws.addRow(values);
@@ -8197,15 +8311,16 @@ function taifBuildSummaryWorkbook(ExcelJS, facility, generatedAt) {
   if (taifRmScopeText()) note('Dealers shown: only those of VF RM ' + taifRmScopeText());
   note('Amounts are in ₹ crore. Approved = mappings with status Approved; Activated = status Activated; Total = Approved + Activated.');
   note('Pipeline = mappings still in process (status Docs pending, Partial Docs Pending, Under review or Soft Approved). It is not part of Total.');
+  note('Active dealers = dealers mapped with status Pipeline, Approved or Activated. Not active dealers = dealers mapped with status Not started, Rejected, Dealer not interested, On hold or Dropped after Approval.');
   note('The dealer-wise detail behind these figures is on the "Dealer details" tab.');
   ws.addRow([]);
 
-  header(['Financing partner', 'Type', 'Dealers mapped', 'Pipeline (₹ cr.)', 'Pipeline: dealers', 'Approved (₹ cr.)', 'Approved: dealers', 'Activated (₹ cr.)', 'Activated: dealers', 'Total (₹ cr.)']);
+  header(['Financing partner', 'Type', 'Active dealers', 'Not active dealers', 'Pipeline (₹ cr.)', 'Pipeline: dealers', 'Approved (₹ cr.)', 'Approved: dealers', 'Activated (₹ cr.)', 'Activated: dealers', 'Total (₹ cr.)']);
   function dataRow(r, bold) {
-    var row = ws.addRow([r.partner, r.facility, r.dealers, rd(r.pipeCr), r.pipeDealers, rd(r.apprCr), r.apprDealers, rd(r.actCr), r.actDealers, rd(r.totalCr)]);
-    [3, 5, 7, 9].forEach(function(i) { row.getCell(i).numFmt = INT; });
-    [4, 6, 8, 10].forEach(function(i) { row.getCell(i).numFmt = CR; });
-    for (var i = 1; i <= 10; i++) {
+    var row = ws.addRow([r.partner, r.facility, r.dealers, r.closedDealers, rd(r.pipeCr), r.pipeDealers, rd(r.apprCr), r.apprDealers, rd(r.actCr), r.actDealers, rd(r.totalCr)]);
+    [3, 4, 6, 8, 10].forEach(function(i) { row.getCell(i).numFmt = INT; });
+    [5, 7, 9, 11].forEach(function(i) { row.getCell(i).numFmt = CR; });
+    for (var i = 1; i <= 11; i++) {
       var c = row.getCell(i);
       c.alignment = { horizontal: i === 1 ? 'left' : 'center' };
       if (bold) { c.font = { bold: true }; c.fill = GREY; c.border = { top: { style: 'thin', color: { argb: 'FF000000' } } }; }
@@ -8556,6 +8671,7 @@ function initDPIRR() {
   (function(){ var o=document.getElementById('dpConfirmOverlay'); if(o) o.addEventListener('click',function(e){ if(e.target===e.currentTarget) dismissDPConfirm(); }); })();
   (function(){ var o=document.getElementById('dpChangePinOverlay'); if(o) o.addEventListener('click',function(e){ if(e.target===e.currentTarget) closeDPChangePinModal(); }); })();
   (function(){ var o=document.getElementById('dpDeleteUserOverlay'); if(o) o.addEventListener('click',function(e){ if(e.target===e.currentTarget) closeDeleteUserConfirm(); }); })();
+  (function(){ var o=document.getElementById('dpResetPinOverlay'); if(o) o.addEventListener('click',function(e){ if(e.target===e.currentTarget) closeResetUserPin(); }); })();
   (function(){ var o=document.getElementById('dpUserSwitchOverlay'); if(o) o.addEventListener('click',function(e){ if(e.target===e.currentTarget) closeDPUserSwitchModal(); }); })();
 }
 
@@ -9880,7 +9996,7 @@ function openDPEntryModal(seg, monthId, idx) {
   var financiers = getEligibleFinancierNames();
   var productOpts = _dpProducts;
 
-  var body = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">';
+  var body = '<div class="dp-entry-grid">';
   function reqLabel(col) { return col.label + (col.required ? ' <span style="color:var(--flag);">*</span>' : ''); }
 
   DP_COLS.forEach(function(col) {
@@ -10794,7 +10910,7 @@ function renderDPTable(seg, monthId) {
     dupCounts[key] = (dupCounts[key]||0) + 1;
   });
 
-  var html = '<div style="overflow:auto;max-height:70vh;">' +
+  var html = '<div style="overflow:auto;max-height:calc(70 * var(--vh));">' +
     '<table class="dp-entries-tbl" style="width:100%;border-collapse:separate;border-spacing:0;font-size:12px;">';
   var thStyle = 'padding:8px 12px;white-space:nowrap;font-weight:600;text-align:left;' +
     'position:sticky;top:0;z-index:1;background:var(--surface2);color:var(--text-muted);';
@@ -10977,7 +11093,7 @@ function renderDPUsersList() {
     '<thead><tr style="background:var(--surface2);color:var(--text-muted);text-align:left;">' +
       '<th style="padding:8px 12px;">Name</th>' +
       '<th style="padding:8px 12px;">Role</th>' +
-      '<th style="padding:8px 12px;width:70px;">Actions</th>' +
+      '<th style="padding:8px 12px;">Actions</th>' +
     '</tr></thead><tbody>';
 
   _dpUsers.forEach(function(u, i) {
@@ -10987,7 +11103,10 @@ function renderDPUsersList() {
     html += '<tr style="border-bottom:1px solid var(--border);'+(i%2===1?'background:var(--surface2);':'')+'">' +
       '<td style="padding:8px 12px;font-weight:600;">'+escHtml(u.name)+(isSelf?' <span style="font-size:10px;color:var(--text-muted);">(you)</span>':'')+'</td>' +
       '<td style="padding:8px 12px;">' + (u.isAdmin ? '<span style="background:#a78bfa22;color:#a78bfa;border:1px solid #a78bfa44;border-radius:4px;padding:2px 8px;font-size:11px;font-weight:700;">ADMIN</span>' : '<span style="color:var(--text-muted);font-size:12px;">User</span>') + '</td>' +
-      '<td style="padding:8px 12px;">' +
+      '<td style="padding:8px 12px;white-space:nowrap;">' +
+        (isSelf
+          ? '<button class="btn btn-secondary btn-sm" disabled title="Use Change PIN for your own account" style="padding:2px 8px;font-size:11px;opacity:0.5;cursor:not-allowed;margin-right:6px;">🔑 Reset PIN</button>'
+          : '<button class="btn btn-secondary btn-sm" onclick="openResetUserPin(\''+escHtml(u.name).replace(/'/g,"\\'")+'\')" style="padding:2px 8px;font-size:11px;margin-right:6px;" title="Set a new PIN for this user (they forgot theirs)">🔑 Reset PIN</button>') +
         (disableReason
           ? '<button class="btn btn-secondary btn-sm" disabled title="'+disableReason+'" style="padding:2px 8px;font-size:11px;opacity:0.5;cursor:not-allowed;">🗑</button>'
           : '<button class="btn btn-danger btn-sm" onclick="openDeleteUserConfirm(\''+escHtml(u.name).replace(/'/g,"\\'")+'\')" style="padding:2px 8px;font-size:11px;" title="Delete this user">🗑</button>') +
@@ -11039,6 +11158,52 @@ function confirmDeleteUser() {
       toast('❌ Failed to delete user — please try again');
     });
   }).catch(function(){ toast('⚠ Server error — please try again'); });
+}
+
+var _pendingResetUserName = null;
+
+function openResetUserPin(name) {
+  _pendingResetUserName = name;
+  document.getElementById('dpResetPinMessage').textContent =
+    'Set a new PIN for "' + name + '". Their old PIN stops working straight away. Tell them the new PIN and ask them to change it from "Change PIN" after they sign in.';
+  ['dpResetPinNew', 'dpResetPinConfirm', 'dpResetPinAdmin'].forEach(function(id){ document.getElementById(id).value = ''; });
+  document.getElementById('dpResetPinOverlay').style.display = 'flex';
+  setTimeout(function(){ document.getElementById('dpResetPinNew').focus(); }, 100);
+}
+
+function closeResetUserPin() {
+  document.getElementById('dpResetPinOverlay').style.display = 'none';
+  _pendingResetUserName = null;
+  ['dpResetPinNew', 'dpResetPinConfirm', 'dpResetPinAdmin'].forEach(function(id){ document.getElementById(id).value = ''; });
+}
+
+function submitResetUserPin() {
+  var target = _pendingResetUserName;
+  var newPin = document.getElementById('dpResetPinNew').value.trim();
+  var confirmPin = document.getElementById('dpResetPinConfirm').value.trim();
+  var adminPin = document.getElementById('dpResetPinAdmin').value.trim();
+  if (!target) { closeResetUserPin(); return; }
+  if (!newPin) { toast('⚠ Enter the new PIN'); return; }
+  if (newPin !== confirmPin) { toast('⚠ New PIN and confirmation do not match'); return; }
+  if (!adminPin) { toast('⚠ Enter your own admin PIN to confirm'); return; }
+  var btn = document.getElementById('dpResetPinSubmit');
+  btn.disabled = true;
+  setSaveStatus('saving');
+  API.post('/api/dpirr_users_reset_pin', { adminName: getDPUserName(), adminPin: adminPin, name: target, newPin: newPin }).then(function(res) {
+    btn.disabled = false;
+    if (res && res.ok) {
+      setSaveStatus('saved');
+      closeResetUserPin();
+      toast('✅ PIN reset for "' + target + '" — share the new PIN with them');
+    } else {
+      setSaveStatus('saved');
+      toast('⚠ ' + ((res && res.error) || 'Could not reset PIN'));
+    }
+  }).catch(function(){
+    btn.disabled = false;
+    setSaveStatus('error');
+    toast('⚠ Server error — please try again');
+  });
 }
 
 async function deleteDPIRRUserFromSheet(name) {
