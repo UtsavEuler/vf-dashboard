@@ -913,6 +913,29 @@
   .dp-entry-grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   @media (min-width: 1200px) { .dp-entry-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 600px)  { .dp-entry-grid { grid-template-columns: minmax(0, 1fr); } }
+
+  /* ── DP/IRR month dropdown ─────────────────────────────────────────────── */
+  .dp-mdd { position: relative; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+  .dp-mdd-trigger { font-size: 13px; min-width: 190px; justify-content: space-between; display: inline-flex; align-items: center; gap: 8px; }
+  .dp-mdd-label { font-weight: 600; }
+  .dp-mdd-step { font-size: 16px; line-height: 1; padding: 5px 10px; }
+  .dp-mdd-step:disabled { opacity: .35; cursor: not-allowed; }
+  .dp-mdd-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 60; width: 300px; max-width: calc(92 * var(--vw));
+    background: var(--surface); border: 1px solid var(--border-light); border-radius: 10px; box-shadow: 0 16px 40px rgba(0,0,0,.45); overflow: hidden; }
+  .dp-mdd-list { max-height: min(340px, calc(55 * var(--vh))); overflow-y: auto; padding: 4px; }
+  .dp-mdd-row { display: flex; align-items: center; border-radius: 7px; }
+  .dp-mdd-row:hover { background: var(--surface2); }
+  .dp-mdd-row.active { background: var(--accent-light); }
+  .dp-mdd-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; background: none; border: 0; color: var(--text); font: inherit; font-size: 13px; padding: 9px 10px; cursor: pointer; text-align: left; }
+  .dp-mdd-check { width: 14px; color: var(--accent); font-weight: 700; }
+  .dp-mdd-name { flex: 1; }
+  .dp-mdd-count { font-size: 11px; color: var(--text-muted); }
+  .dp-mdd-del { background: none; border: 0; cursor: pointer; padding: 6px 10px; font-size: 12px; opacity: .55; color: var(--text); }
+  .dp-mdd-del:hover { opacity: 1; }
+  .dp-mdd-empty { padding: 12px; font-size: 12px; color: var(--text-muted); }
+  .dp-mdd-add { display: block; width: 100%; background: var(--surface2); border: 0; border-top: 1px solid var(--border); color: var(--text); font: inherit; font-size: 13px; padding: 11px 12px; cursor: pointer; text-align: left; }
+  .dp-mdd-add:hover { background: var(--surface3); }
+  @media (max-width: 600px) { .dp-mdd-trigger { min-width: 0; flex: 1; } .dp-mdd { width: 100%; } .dp-mdd-menu { width: 100%; max-width: none; } }
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
@@ -2089,6 +2112,24 @@
   </div>
 
 </div>
+</div>
+
+<!-- DP/IRR: which month was the disbursement received in? (asked when a status is changed to Disbursement Received from the table) -->
+<div class="modal-overlay" id="dpDisbMonthOverlay" style="display:none;">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-header"><div class="modal-title">Disbursement Received</div><button class="modal-close" onclick="dpDisbAskCancel()">✕</button></div>
+    <div class="modal-body">
+      <div style="font-size:13px;color:var(--text);margin-bottom:14px;">Which month was the disbursement for <b id="dpDisbMonthWho"></b> received in?</div>
+      <div class="form-group" style="margin:0;">
+        <label class="form-label">Disbursement Received Month <span style="color:var(--flag);">*</span></label>
+        <select class="form-select" id="dpDisbMonthPick"></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="dpDisbAskCancel()">Cancel</button>
+      <button class="btn btn-primary" onclick="dpDisbAskConfirm()">Confirm</button>
+    </div>
+  </div>
 </div>
 
 <!-- Reset User PIN Modal (admin sets a new PIN for someone who forgot theirs) -->
@@ -8523,6 +8564,7 @@ var DP_COLS = [
   { key:'financier',     label:'Financier',           type:'select-financier', numeric:false, required:true },
   { key:'cocoDodo',      label:'COCO/DODO',           type:'auto',   numeric:false, required:false },
   { key:'vfStatus',      label:'VF Status',           type:'select-status',    numeric:false, required:true },
+  { key:'disbursementMonth', label:'Disbursement Month', type:'disb-month',       numeric:false, required:false },   // asked only when VF Status = Disbursement Received
   { key:'remarks',       label:'Remarks',             type:'text',   numeric:false, required:false },
   { key:'fundingType',   label:'Type of Funding',     type:'select-funding',   numeric:false, required:true },
   { key:'loanTenure',    label:'Loan Tenure (months)', type:'number', numeric:true, required:true },
@@ -8824,22 +8866,83 @@ function switchDPMainView(view) {
   if (view === 'manage') renderDPManageView();
 }
 
+// Month views as a dropdown (scales to any number of months): a button showing the
+// active month, prev/next arrows, and a list (newest first) with entry counts, a delete
+// button for admins, and "Add Month View" at the bottom.
+function dpMonthSortKey(m) {
+  var parts = String(m.label || '').split(' ');
+  var mi = DP_MONTH_NAMES.indexOf(parts[0]), yr = parseInt(parts[1], 10);
+  return (mi >= 0 && yr) ? yr * 12 + mi : null;
+}
+function dpMonthsOrdered(seg) {           // oldest → newest; unparsable labels keep their place at the end
+  var list = (_dpMonths[seg] || []).map(function(m, i){ return { m: m, k: dpMonthSortKey(m), i: i }; });
+  list.sort(function(x, y){
+    if (x.k === null && y.k === null) return x.i - y.i;
+    if (x.k === null) return 1;
+    if (y.k === null) return -1;
+    return x.k - y.k || x.i - y.i;
+  });
+  return list.map(function(x){ return x.m; });
+}
 function renderDPMonthBar(seg) {
   var bar = document.getElementById('dpMonthBar_'+seg);
   if (!bar) return;
-  var months = _dpMonths[seg];
+  var months = dpMonthsOrdered(seg);
   var active = _dpActiveMonth[seg];
   var isAdmin = getDPUserIsAdmin();
-  var html = months.map(function(m) {
-    var isActive = m.id === active;
-    var btn = '<button onclick="switchDPMonth(\''+seg+'\',\''+m.id+'\')" class="btn '+(isActive?'btn-primary':'btn-secondary')+' btn-sm" style="font-size:12px;'+(isAdmin?'border-top-right-radius:0;border-bottom-right-radius:0;':'')+'">'+escHtml(m.label)+'</button>';
-    if (!isAdmin) return '<span style="display:inline-flex;">'+btn+'</span>';
-    var delBtn = '<button onclick="deleteDPMonth(\''+seg+'\',\''+m.id+'\')" class="btn '+(isActive?'btn-primary':'btn-secondary')+' btn-sm" title="Delete this month view" style="font-size:11px;padding:6px 8px;border-top-left-radius:0;border-bottom-left-radius:0;border-left:1px solid rgba(255,255,255,0.15);">🗑</button>';
-    return '<span style="display:inline-flex;">'+btn+delBtn+'</span>';
-  }).join('');
-  html += '<button onclick="openDPAddMonth(\''+seg+'\')" class="btn btn-secondary btn-sm" style="font-size:12px;border-style:dashed;">＋ Add Month View</button>';
+  var cur = months.find(function(m){ return m.id === active; });
+  var idx = months.indexOf(cur);
+  var canPrev = idx > 0, canNext = idx >= 0 && idx < months.length - 1;
+  var html = '<div class="dp-mdd" id="dpMdd_' + seg + '">' +
+    '<button class="btn btn-secondary btn-sm dp-mdd-step" onclick="stepDPMonth(\'' + seg + '\',-1)" ' + (canPrev ? '' : 'disabled ') + 'title="Previous month" aria-label="Previous month">‹</button>' +
+    '<button class="btn btn-primary btn-sm dp-mdd-trigger" onclick="toggleDPMonthMenu(\'' + seg + '\', event)" aria-haspopup="true" aria-expanded="false" id="dpMddBtn_' + seg + '">' +
+      '📅 <span class="dp-mdd-label">' + (cur ? escHtml(cur.label) : 'Select month') + '</span> <span class="dp-mdd-caret">▾</span></button>' +
+    '<button class="btn btn-secondary btn-sm dp-mdd-step" onclick="stepDPMonth(\'' + seg + '\',1)" ' + (canNext ? '' : 'disabled ') + 'title="Next month" aria-label="Next month">›</button>' +
+    '<div class="dp-mdd-menu" id="dpMddMenu_' + seg + '" style="display:none;">' +
+      '<div class="dp-mdd-list">' +
+      months.slice().reverse().map(function(m) {
+        var isActive = m.id === active;
+        var n = (_dpData[seg] || {})[m.id];
+        var cnt = Array.isArray(n) ? '<span class="dp-mdd-count">' + n.length + (n.length === 1 ? ' entry' : ' entries') + '</span>' : '';
+        return '<div class="dp-mdd-row' + (isActive ? ' active' : '') + '">' +
+          '<button class="dp-mdd-pick" onclick="pickDPMonth(\'' + seg + '\',\'' + m.id + '\')">' +
+            '<span class="dp-mdd-check">' + (isActive ? '✓' : '') + '</span><span class="dp-mdd-name">' + escHtml(m.label) + '</span>' + cnt + '</button>' +
+          (isAdmin ? '<button class="dp-mdd-del" onclick="closeDPMonthMenu();deleteDPMonth(\'' + seg + '\',\'' + m.id + '\')" title="Delete this month view" aria-label="Delete ' + escHtml(m.label) + '">🗑</button>' : '') +
+        '</div>';
+      }).join('') +
+      (months.length ? '' : '<div class="dp-mdd-empty">No month views yet</div>') +
+      '</div>' +
+      '<button class="dp-mdd-add" onclick="closeDPMonthMenu();openDPAddMonth(\'' + seg + '\')">＋ Add Month View</button>' +
+    '</div>' +
+  '</div>';
   bar.innerHTML = html;
 }
+function toggleDPMonthMenu(seg, ev) {
+  if (ev) ev.stopPropagation();
+  var menu = document.getElementById('dpMddMenu_' + seg);
+  if (!menu) return;
+  var open = menu.style.display === 'none';
+  closeDPMonthMenu();
+  if (open) {
+    menu.style.display = 'block';
+    var btn = document.getElementById('dpMddBtn_' + seg); if (btn) btn.setAttribute('aria-expanded', 'true');
+    var act = menu.querySelector('.dp-mdd-row.active'); if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest' });
+  }
+}
+function closeDPMonthMenu() {
+  document.querySelectorAll('.dp-mdd-menu').forEach(function(m){ m.style.display = 'none'; });
+  document.querySelectorAll('.dp-mdd-trigger').forEach(function(b){ b.setAttribute('aria-expanded', 'false'); });
+}
+function pickDPMonth(seg, monthId) { closeDPMonthMenu(); switchDPMonth(seg, monthId); }
+function stepDPMonth(seg, dir) {          // dir: -1 = older, +1 = newer
+  var months = dpMonthsOrdered(seg);
+  var i = months.findIndex(function(m){ return m.id === _dpActiveMonth[seg]; });
+  var j = i + dir;
+  if (i < 0 || j < 0 || j >= months.length) return;
+  switchDPMonth(seg, months[j].id);
+}
+document.addEventListener('click', function(e) { if (!e.target.closest || !e.target.closest('.dp-mdd')) closeDPMonthMenu(); });
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeDPMonthMenu(); });
 
 function deleteDPMonth(seg, monthId) {
   var m = (_dpMonths[seg] || []).find(function(x){ return x.id === monthId; });
@@ -8864,17 +8967,21 @@ function deleteDPMonth(seg, monthId) {
   });
 }
 
+var DP_MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+// The picker offers the current month and the next 12, each with its year, so a
+// view for next January can be added in December. Earlier months stay unavailable.
 function openDPAddMonth(seg) {
   document.getElementById('dpAddMonthSegment').value = seg;
   var sel = document.getElementById('dpMonthSelect');
   var now = new Date();
-  var currentMonthIdx = now.getMonth(); // 0 = January
-  var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
   var opts = '<option value="">— Select Month —</option>';
-  MONTHS.forEach(function(m, i) {
-    var isPast = i < currentMonthIdx;
-    opts += '<option value="'+m+'"'+(isPast ? ' disabled style="color:var(--text-hint);"' : '')+'>'+m+(isPast?' (past)':'')+'</option>';
-  });
+  for (var k = 0; k <= 12; k++) {
+    var d = new Date(now.getFullYear(), now.getMonth() + k, 1);
+    var text = DP_MONTH_NAMES[d.getMonth()] + ' ' + d.getFullYear();
+    var exists = _dpMonths[seg].some(function(m){ return m.label === text; });
+    opts += '<option value="' + text + '"' + (exists ? ' disabled' : '') + '>' + text + (exists ? ' (already added)' : '') + '</option>';
+  }
   sel.innerHTML = opts;
   sel.value = '';
   document.getElementById('dpAddMonthOverlay').style.display = 'flex';
@@ -8883,18 +8990,17 @@ function closeDPAddMonth() { document.getElementById('dpAddMonthOverlay').style.
 
 function saveDPMonth() {
   var seg   = document.getElementById('dpAddMonthSegment').value;
-  var month = document.getElementById('dpMonthSelect').value;
-  if (!month) { toast('⚠ Select a month'); return; }
-  var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var label = document.getElementById('dpMonthSelect').value;      // e.g. "January 2027"
+  if (!label) { toast('⚠ Select a month'); return; }
+  var parts = label.split(' ');
+  var month = parts[0], year = parseInt(parts[1], 10);
+  var selectedIdx = DP_MONTH_NAMES.indexOf(month);
+  if (selectedIdx < 0 || !year) { toast('⚠ Select a month'); return; }
   var now = new Date();
-  var currentMonthIdx = now.getMonth();
-  var selectedIdx = MONTHS.indexOf(month);
-  if (selectedIdx < currentMonthIdx) {
+  if (year * 12 + selectedIdx < now.getFullYear() * 12 + now.getMonth()) {
     toast('⚠ Cannot select a month that has already passed');
     return;
   }
-  var year = now.getFullYear();
-  var label = month + ' ' + year;
   var id = seg + '_' + month.toLowerCase() + '_' + year;
   if (_dpMonths[seg].some(function(m){ return m.id === id; })) {
     toast('⚠ This month view already exists');
@@ -9980,6 +10086,40 @@ function getDealerMasterRowByName(label) {
 }
 
 // ── Entry modal ──
+var DP_STATUS_DISBURSED = 'Disbursement Received';
+// The disbursement-month question applies to entries in the January 2027 month view and later. Entries in
+// earlier month views are left exactly as they were (never asked, never blocked). Change the year/month here to move the start.
+var DP_DISB_FROM_YEAR = 2027, DP_DISB_FROM_MONTH = 0;      // 0 = January
+function dpDisbApplies(entryMonthId) {
+  var mo = (_dpMonths.dp || []).find(function(m){ return m.id === entryMonthId; });
+  var k = mo ? dpMonthSortKey(mo) : null;
+  return k !== null && k >= DP_DISB_FROM_YEAR * 12 + DP_DISB_FROM_MONTH;
+}
+
+// Months a disbursement can have been received in: from the month this entry sits in up to the current month
+// (a disbursement that has already come in cannot be in the future). The entry's own month is always offered.
+function dpDisbMonthChoices(entryMonthId, selected) {
+  var now = new Date(), nowKey = now.getFullYear() * 12 + now.getMonth();
+  var mo = (_dpMonths.dp || []).find(function(m){ return m.id === entryMonthId; });
+  var startKey = mo ? dpMonthSortKey(mo) : null;
+  if (startKey === null) startKey = nowKey;
+  var endKey = Math.max(nowKey, startKey), out = [];
+  for (var k = startKey; k <= endKey; k++) out.push(DP_MONTH_NAMES[k % 12] + ' ' + Math.floor(k / 12));
+  if (selected && out.indexOf(selected) < 0) out.push(selected);      // an older stored value is never dropped
+  return out;
+}
+function dpDisbMonthOptionsHtml(entryMonthId, selected) {
+  return ['<option value="">— Select month —</option>'].concat(dpDisbMonthChoices(entryMonthId, selected).map(function(l){
+    return '<option value="' + escHtml(l) + '"' + (l === selected ? ' selected' : '') + '>' + escHtml(l) + '</option>';
+  })).join('');
+}
+// Shows the month picker in the Add/Edit form only while VF Status is Disbursement Received.
+function updateDPDisbMonthField() {
+  var st = document.getElementById('dpModal_vfStatus'), g = document.getElementById('dpDisbMonthGroup');
+  if (!st || !g) return;
+  g.style.display = (st.value === DP_STATUS_DISBURSED && _dpEditTarget && dpDisbApplies(_dpEditTarget.monthId)) ? 'block' : 'none';
+}
+
 function openDPEntryModal(seg, monthId, idx) {
   if (idx === null && !getDPUserName()) {
     toast('⚠ Please identify yourself before adding an entry');
@@ -10062,7 +10202,13 @@ function openDPEntryModal(seg, monthId, idx) {
         return '<option value="'+o+'"'+(val===o?' selected':'')+'>'+o+'</option>';
       })).join('');
       body += '<div class="form-group" style="margin:0;"><label class="form-label">'+reqLabel(col)+'</label>' +
-        '<select class="form-select" id="'+fieldId+'">'+sopts+'</select></div>';
+        '<select class="form-select" id="'+fieldId+'" onchange="updateDPDisbMonthField()">'+sopts+'</select></div>';
+    } else if (col.type === 'disb-month') {
+      var dmShow = String(row.vfStatus || '') === DP_STATUS_DISBURSED && dpDisbApplies(monthId);
+      body += '<div class="form-group" id="dpDisbMonthGroup" style="margin:0;display:' + (dmShow ? 'block' : 'none') + ';">' +
+        '<label class="form-label">Disbursement Received Month <span style="color:var(--flag);">*</span></label>' +
+        '<select class="form-select" id="'+fieldId+'">' + dpDisbMonthOptionsHtml(monthId, val) + '</select>' +
+        '<div style="font-size:11px;color:var(--text-muted);margin-top:4px;">The month the disbursement actually came in. It can be later than the month this case was approved in.</div></div>';
     } else if (col.type === 'select-funding') {
       var fnopts = ['<option value="">— Select —</option>'].concat(DP_FUNDING_OPTS.map(function(o){
         return '<option value="'+o+'"'+(val===o?' selected':'')+'>'+o+'</option>';
@@ -10422,6 +10568,14 @@ function saveDPEntry() {
       irrTooHigh = true;
     }
   });
+  // Disbursement Received needs the month it was received in; any other status keeps no month.
+  if (!dpDisbApplies(_dpEditTarget.monthId)) {
+    row.disbursementMonth = '';                                   // month views before January 2027: not asked
+  } else if (row.vfStatus === DP_STATUS_DISBURSED) {
+    if (!row.disbursementMonth) missing.push('Disbursement Received Month');
+  } else {
+    row.disbursementMonth = '';
+  }
   // New entries only — editing a pre-existing entry is never blocked by this.
   if (isNewEntry && dpNeedsHighEdpRemark(row.product, row.effectiveDp) && !String(row.remarks || '').trim()) {
     missing.push('Remarks (Effective DP is above ₹2,50,000 — please justify why)');
@@ -10872,7 +11026,19 @@ function updateDPVfStatusInline(selectEl, seg, monthId, idx) {
   if (!row) return;
   var oldStatus = row.vfStatus;
   var newStatus = selectEl.value;
+  // Moving a case to Disbursement Received: ask which month it came in before anything is saved.
+  if (newStatus === DP_STATUS_DISBURSED && oldStatus !== DP_STATUS_DISBURSED && dpDisbApplies(monthId)) {
+    dpAskDisbMonth(monthId, row, function(month) {
+      dpApplyInlineStatus(selectEl, seg, monthId, row, newStatus, month);
+    }, function() { selectEl.value = oldStatus; });
+    return;
+  }
+  dpApplyInlineStatus(selectEl, seg, monthId, row, newStatus, (newStatus === DP_STATUS_DISBURSED && dpDisbApplies(monthId)) ? row.disbursementMonth : '');
+}
+
+function dpApplyInlineStatus(selectEl, seg, monthId, row, newStatus, disbMonth) {
   row.vfStatus = newStatus;
+  row.disbursementMonth = disbMonth || '';
 
   var col = getDPStatusColor(newStatus);
   selectEl.style.color = col;
@@ -10885,7 +11051,29 @@ function updateDPVfStatusInline(selectEl, seg, monthId, idx) {
                   isSelfFinance: row.isSelfFinance || 'false', highDpByCustomer: row.highDpByCustomer || '' };
   DP_COLS.forEach(function(c) { payload[c.key] = row[c.key] || ''; });
   saveDPIRREntryToSheet(payload);
+  renderDPTable(seg, monthId);                       // the Disbursement Month column changes with the status
   toast('✅ VF Status updated');
+}
+
+var _dpDisbAsk = null;
+function dpAskDisbMonth(monthId, row, onConfirm, onCancel) {
+  _dpDisbAsk = { onConfirm: onConfirm, onCancel: onCancel };
+  document.getElementById('dpDisbMonthWho').textContent = (row.customerName || 'this case');
+  var sel = document.getElementById('dpDisbMonthPick');
+  sel.innerHTML = dpDisbMonthOptionsHtml(monthId, row.disbursementMonth || '');
+  document.getElementById('dpDisbMonthOverlay').style.display = 'flex';
+}
+function dpDisbAskConfirm() {
+  var month = document.getElementById('dpDisbMonthPick').value;
+  if (!month) { toast('⚠ Select the month the disbursement was received in'); return; }
+  var ask = _dpDisbAsk; _dpDisbAsk = null;
+  document.getElementById('dpDisbMonthOverlay').style.display = 'none';
+  if (ask) ask.onConfirm(month);
+}
+function dpDisbAskCancel() {
+  var ask = _dpDisbAsk; _dpDisbAsk = null;
+  document.getElementById('dpDisbMonthOverlay').style.display = 'none';
+  if (ask && ask.onCancel) ask.onCancel();
 }
 
 function getDPDuplicateKey(row) {
