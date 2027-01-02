@@ -88,6 +88,10 @@ DPIRR_ENTRY_HEADERS = [
     # A live DPIRR_Entries tab needs a header cell with exactly this name: a column the
     # tab lacks is silently dropped on save (diagnose_sheet_headers.py checks for it).
     "highDpByCustomer",
+    # Month (label, e.g. "September 2026") in which a 'Disbursement Received' case was actually
+    # disbursed; blank for every other status. Same rule as above: the live tab needs a header
+    # cell with exactly this name, or the value is silently dropped on save.
+    "disbursementMonth",
 ]
 DPIRR_PRODUCT_HEADERS = ["name"]
 DPIRR_MODEL_HEADERS = ["product", "name"]
